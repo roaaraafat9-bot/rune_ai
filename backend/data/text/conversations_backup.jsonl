@@ -1,0 +1,4 @@
+{"id":"conv_001","task":"conversation","language":"ar","messages":[{"role":"user","content":"ما هو الذكاء الاصطناعي؟"},{"role":"assistant","content":"الذكاء الاصطناعي هو مجال في علوم الحاسب يهدف إلى تطوير أنظمة تستطيع تنفيذ مهام تحتاج عادةً إلى ذكاء بشري، مثل فهم اللغة والتعلم وحل المشكلات."}]}
+{"id": "conv_002", "task": "conversation", "language": "ar", "messages": [{"role": "user", "content": "ما هو تعلم الآلة؟"}, {"role": "assistant", "content": "تعلم الآلة هو فرع من الذكاء الاصطناعي يسمح للأنظمة بالتعلم من البيانات."}]}
+{"id": "conv_002", "task": "conversation", "language": "ar", "messages": [{"role": "user", "content": "ما هو تعلم الآلة؟"}, {"role": "assistant", "content": "تعلم الآلة هو فرع من الذكاء الاصطناعي يسمح للأنظمة بالتعلم من البيانات."}]}
+{"id": "test_001", "task": "conversation", "language": "ar", "messages": [{"role": "user", "content": "ما هو الذكاء الاصطناعي؟"}]}

@@ -1,0 +1,10 @@
+.env
+.env.*
+__pycache__/
+*.pyc
+*.pdf
+*.zip
+*.exe
+*.lnk
+WPS/
+chat_history/

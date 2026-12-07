@@ -1,0 +1,1025 @@
+import streamlit as st
+import sys
+import html
+import base64
+import inspect
+from pathlib import Path
+
+# =====================================================
+# 1. PROJECT PATHS
+# =====================================================
+
+BASE_DIR = Path(__file__).resolve().parent
+BACKEND_DIR = BASE_DIR / "backend"
+ASSETS_DIR = BASE_DIR / "assets"
+
+LOGO_PATH = ASSETS_DIR / "ron_logo.jpg"
+BLUE_BG_PATH = ASSETS_DIR / "ron_blue_bg.jpg"
+
+sys.path.insert(0, str(BACKEND_DIR))
+
+from education.education_assistant import EducationAssistant
+from education.media import (
+    Attachment, MAX_FILES, classify, too_big, wants_draw, thumbnail
+)
+from core.mistral_engine import AIError
+from education.explainer import subject_info
+from core.chat_store import ChatStore
+
+# =====================================================
+# 2. PAGE CONFIGURATION
+# =====================================================
+
+st.set_page_config(
+    page_title="RUNE AI",
+    page_icon="🤖",
+    layout="wide",
+    initial_sidebar_state="auto"
+)
+
+# =====================================================
+# 3. SESSION STATE
+# =====================================================
+
+if "assistant" not in st.session_state:
+    st.session_state.assistant = EducationAssistant()
+
+# تاريخ الشاتات محفوظ في ملف جنب app.py (فاضل بعد إعادة التشغيل)
+if "store" not in st.session_state:
+    st.session_state.store = ChatStore(Path(__file__).parent / "chat_history")
+
+# الشات المفتوح دلوقتي (None = شات جديد لسه فاضي)
+if "chat_id" not in st.session_state:
+    st.session_state.chat_id = None
+
+# الصفحة المختارة: الدردشة في الأول، أو مادة
+if "subject" not in st.session_state:
+    st.session_state.subject = "general"
+
+
+def new_chat():
+    st.session_state.chat_id = None
+
+
+def open_chat(cid):
+    st.session_state.chat_id = cid
+    st.session_state.subject = st.session_state.store.subject(cid)
+
+
+def delete_chat(cid):
+    st.session_state.store.delete(cid)
+    if st.session_state.chat_id == cid:
+        st.session_state.chat_id = None
+
+
+def change_subject():
+    # تغيير المادة يفتح شات جديد للمادة دي
+    st.session_state.chat_id = None
+
+if "theme" not in st.session_state:
+    st.session_state.theme = "Dark Mode"
+
+if st.session_state.theme not in ["Dark Mode", "Light Mode", "Blue Mode"]:
+    st.session_state.theme = "Dark Mode"
+
+# =====================================================
+# 4. THEMES
+# =====================================================
+
+THEMES = {
+    "Dark Mode": {
+        "bg": "#050B18",
+        "sidebar": "#081326",
+        "surface": "#0D1B32",
+        "user": "#124B82",
+        "assistant": "#10213B",
+        "text": "#F0F6FF",
+        "muted": "#AFC5E5",
+        "accent": "#399EFF",
+        "border": "#174B83",
+        "input": "#09172D"
+    },
+
+    "Blue Mode": {
+        "bg": "#041033",
+        "sidebar": "rgba(4, 16, 51, 0.88)",
+        "surface": "rgba(8, 26, 72, 0.85)",
+        "user": "rgba(20, 90, 190, 0.85)",
+        "assistant": "rgba(6, 24, 66, 0.82)",
+        "text": "#EAF3FF",
+        "muted": "#9CC0F0",
+        "accent": "#3D9BFF",
+        "border": "#1B55A8",
+        "input": "rgba(5, 20, 58, 0.92)"
+    },
+
+    "Light Mode": {
+        "bg": "#EDF4FC",
+        "sidebar": "#DCE9F8",
+        "surface": "#FFFFFF",
+        "user": "#D5E9FF",
+        "assistant": "#FFFFFF",
+        "text": "#142B49",
+        "muted": "#536D8D",
+        "accent": "#176FC1",
+        "border": "#A9C9EB",
+        "input": "#FFFFFF"
+    }
+}
+
+colors = THEMES[st.session_state.theme]
+
+# =====================================================
+# 5. LOAD LOGO
+# =====================================================
+
+def load_image(path):
+    if path.exists():
+        with open(path, "rb") as image_file:
+            return base64.b64encode(
+                image_file.read()
+            ).decode("utf-8")
+    return ""
+
+logo_base64 = load_image(LOGO_PATH)
+blue_bg_base64 = load_image(BLUE_BG_PATH)
+
+# =====================================================
+# 6. SIDEBAR
+# =====================================================
+
+with st.sidebar:
+
+    if logo_base64:
+        st.markdown(
+            f"""
+            <div class="sidebar-logo">
+                <img src="data:image/jpeg;base64,{logo_base64}">
+            </div>
+            """,
+            unsafe_allow_html=True
+        )
+    else:
+        st.markdown("## 🤖 RUNE")
+
+    st.markdown(
+        """
+        <div class="brand-title">RUNE AI</div>
+        <div class="brand-subtitle">
+            Your intelligent learning companion
+        </div>
+        <div class="sidebar-divider">✦</div>
+        """,
+        unsafe_allow_html=True
+    )
+
+    st.markdown("### 🎨 Appearance")
+
+    col1, col2, col3 = st.columns(3)
+
+    with col1:
+        if st.button(
+            "🌙",
+            key="dark_theme",
+            help="Dark Mode",
+            use_container_width=True
+        ):
+            st.session_state.theme = "Dark Mode"
+            st.rerun()
+
+    with col2:
+        if st.button(
+            "☀️",
+            key="light_theme",
+            help="Light Mode",
+            use_container_width=True
+        ):
+            st.session_state.theme = "Light Mode"
+            st.rerun()
+
+    with col3:
+        if st.button(
+            "💙",
+            key="blue_theme",
+            help="Blue Mode",
+            use_container_width=True
+        ):
+            st.session_state.theme = "Blue Mode"
+            st.rerun()
+
+    st.caption("Selected: " + st.session_state.theme)
+
+    st.markdown(
+        '<div class="section-line">✦</div>',
+        unsafe_allow_html=True
+    )
+
+    st.button(
+        "＋ New chat",
+        key="new_chat",
+        use_container_width=True,
+        on_click=new_chat
+    )
+
+    history = st.session_state.store.listing()
+
+    if history:
+        st.markdown("### 💬 Chats")
+
+        for cid, title, chat_subject in history[:30]:
+            left, right = st.columns([5, 1])
+            active = cid == st.session_state.chat_id
+
+            left.button(
+                ("● " if active else "") + title,
+                key=f"open_{cid}",
+                use_container_width=True,
+                help=" ".join(subject_info(chat_subject)[:2]),
+                on_click=open_chat,
+                args=(cid,)
+            )
+            right.button(
+                "🗑",
+                key=f"del_{cid}",
+                help="Delete this chat",
+                on_click=delete_chat,
+                args=(cid,)
+            )
+
+        st.markdown(
+            '<div class="section-line">✦</div>',
+            unsafe_allow_html=True
+        )
+
+    st.markdown("### 🎓 RUNE EDUCATION")
+
+    # أول اختيار صفحة الدردشة (من غير مادة)
+    subjects = ["general"] + st.session_state.assistant.explainer.menu()
+
+    if st.session_state.subject not in subjects:
+        st.session_state.subject = "general"
+
+    st.radio(
+        "Choose your subject",
+        subjects,
+        key="subject",
+        on_change=change_subject,
+        format_func=lambda s: " ".join(subject_info(s)[:2])
+    )
+
+    st.markdown(
+        '<div class="section-line">✦</div>',
+        unsafe_allow_html=True
+    )
+
+    st.markdown("### ⚙️ System")
+
+    # AI لو المفتاح موجود، وDEMO لو مش موجود
+    mode = "AI" if st.session_state.assistant.tutor else "DEMO"
+
+    st.markdown(
+        f"""
+        <div class="system-status">
+            <span class="online-dot"></span>
+            Mode: {mode}
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
+
+    if st.button(
+        "🗑️ Clear Conversation",
+        key="clear_conversation",
+        use_container_width=True
+    ):
+        # يمسح الشات المفتوح بس
+        if st.session_state.chat_id:
+            st.session_state.store.delete(st.session_state.chat_id)
+        st.session_state.chat_id = None
+        st.session_state.assistant.clear_history()
+        st.rerun()
+
+# =====================================================
+# 7. CUSTOM CSS
+# =====================================================
+
+# Blue Mode: صورة RUNE كخلفية للشات (مع طبقة غامقة خفيفة عشان الكلام يتقري)
+BLUE_BG_CSS = ""
+if st.session_state.theme == "Blue Mode" and blue_bg_base64:
+    BLUE_BG_CSS = (
+        "background-image: linear-gradient(rgba(3,10,35,0.35), rgba(3,10,35,0.35)), "
+        f"url('data:image/jpeg;base64,{blue_bg_base64}');"
+        "background-size: cover; background-position: center; "
+        "background-attachment: fixed; background-repeat: no-repeat;"
+    )
+    # على الموبايل والتابلت الصورة بتتحرك ناحية الشخصية (يمين) عشان ما تتقصش
+    BLUE_BG_CSS_MOBILE = (
+        "@media (max-width: 1024px) { .stApp { background-position: 68% center !important; } }"
+        "@media (max-width: 640px) { .stApp { background-position: 70% 30% !important; "
+        "background-size: auto 100vh !important; background-attachment: scroll !important; "
+        "background-color: #041033 !important; } }"
+    )
+else:
+    BLUE_BG_CSS_MOBILE = ""
+
+st.markdown(
+    f"""
+    <style>
+
+    :root {{
+        --bg: {colors["bg"]};
+        --sidebar: {colors["sidebar"]};
+        --surface: {colors["surface"]};
+        --user: {colors["user"]};
+        --assistant: {colors["assistant"]};
+        --text: {colors["text"]};
+        --muted: {colors["muted"]};
+        --accent: {colors["accent"]};
+        --border: {colors["border"]};
+        --input: {colors["input"]};
+    }}
+
+    {BLUE_BG_CSS_MOBILE}
+
+    .stApp {{
+        background: var(--bg);
+        color: var(--text);
+        {BLUE_BG_CSS}
+    }}
+
+    section.main {{
+        background: {"transparent" if BLUE_BG_CSS else "var(--bg)"};
+    }}
+
+    .main .block-container {{
+        max-width: 100%;
+        padding: 1rem 1.5rem 5rem 1.5rem;
+    }}
+
+    /* ATTACHMENTS */
+
+    .msg-img {{
+        display: block;
+        max-width: 100%;
+        max-height: 320px;
+        border-radius: 12px;
+        margin: 6px 0;
+    }}
+
+    .file-chip {{
+        display: inline-block;
+        background: rgba(120, 170, 255, 0.15);
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        padding: 3px 12px;
+        margin: 3px 4px 3px 0;
+        font-size: 0.85rem;
+    }}
+
+    /* SIDEBAR */
+
+    [data-testid="stSidebar"] {{
+        background: var(--sidebar);
+        border-right: 1px solid var(--border);
+    }}
+
+    [data-testid="stSidebar"] * {{
+        color: var(--text);
+    }}
+
+    .sidebar-logo {{
+        text-align: center;
+        margin: 8px auto;
+    }}
+
+    .sidebar-logo img {{
+        width: 190px;
+        max-width: 100%;
+        border-radius: 50%;
+        filter: drop-shadow(0 0 10px var(--accent));
+    }}
+
+    .brand-title {{
+        text-align: center;
+        font-size: 21px;
+        font-weight: 800;
+        margin-top: 8px;
+        color: var(--text);
+    }}
+
+    .brand-subtitle {{
+        text-align: center;
+        font-size: 13px;
+        color: var(--muted);
+        margin-top: 5px;
+    }}
+
+    .sidebar-divider {{
+        text-align: center;
+        color: var(--accent);
+        font-size: 22px;
+        border-top: 1px solid var(--border);
+        margin: 18px 0;
+        padding-top: 8px;
+    }}
+
+    .section-line {{
+        text-align: center;
+        color: var(--accent);
+        border-top: 1px solid var(--border);
+        margin: 16px 0;
+        padding-top: 6px;
+    }}
+
+    .subject-item {{
+        color: var(--muted);
+        padding: 4px 8px;
+        font-size: 15px;
+    }}
+
+    .system-status {{
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 12px;
+    }}
+
+    .online-dot {{
+        display: inline-block;
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        background: #16E99A;
+        margin-right: 9px;
+        box-shadow: 0 0 10px #16E99A;
+    }}
+
+    /* THEME BUTTONS */
+
+    .stButton button {{
+        background: var(--surface) !important;
+        color: var(--text) !important;
+        border: 1px solid var(--border) !important;
+        border-radius: 12px !important;
+        min-height: 42px;
+        transition: 0.2s;
+    }}
+
+    .stButton button:hover {{
+        border-color: var(--accent) !important;
+        box-shadow: 0 0 10px var(--accent);
+    }}
+
+    /* TOP BAR */
+
+    .top-bar {{
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 16px 22px;
+        margin-bottom: 24px;
+        box-shadow: 0 0 12px rgba(0, 110, 255, 0.12);
+    }}
+
+    .top-brand {{
+        font-size: 21px;
+        font-weight: 800;
+        color: var(--text);
+    }}
+
+    .top-tagline {{
+        font-size: 14px;
+        color: var(--muted);
+    }}
+
+    /* WELCOME */
+
+    .welcome-title {{
+        text-align: center;
+        font-size: 28px;
+        font-weight: 800;
+        color: var(--accent);
+        margin-top: 65px;
+    }}
+
+    .welcome-subtitle {{
+        text-align: center;
+        color: var(--muted);
+        margin-bottom: 35px;
+    }}
+
+    /* CHAT */
+
+    .chat-area {{
+        min-height: 52vh;
+        padding: 12px 5px;
+    }}
+
+    .chat-row {{
+        display: flex;
+        width: 100%;
+        align-items: flex-end;
+        gap: 12px;
+        margin: 22px 0;
+    }}
+
+    .user-row {{
+        justify-content: flex-end;
+    }}
+
+    .ai-row {{
+        justify-content: flex-start;
+    }}
+
+    .chat-bubble {{
+        max-width: 75%;
+        padding: 14px 18px;
+        border-radius: 18px;
+        color: var(--text);
+        font-size: 15px;
+        line-height: 1.8;
+        overflow-wrap: anywhere;
+        border: 1px solid var(--border);
+        box-shadow: 0 3px 12px rgba(0,0,0,0.12);
+    }}
+
+    .user-bubble {{
+        background: var(--user);
+        border-bottom-right-radius: 5px;
+    }}
+
+    .ai-bubble {{
+        background: var(--assistant);
+        border-bottom-left-radius: 5px;
+    }}
+
+    .message-name {{
+        font-size: 13px;
+        font-weight: bold;
+        color: var(--accent);
+        margin-bottom: 6px;
+    }}
+
+    .ron-avatar {{
+        width: 55px;
+        height: 55px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid var(--accent);
+        box-shadow: 0 0 10px var(--accent);
+        flex-shrink: 0;
+    }}
+
+    /* CHAT INPUT */
+
+    [data-testid="stChatInput"] {{
+        background: var(--input);
+        border: 1px solid var(--border);
+        border-radius: 17px;
+        box-shadow: 0 0 12px rgba(0, 110, 255, 0.15);
+    }}
+
+    [data-testid="stChatInput"] textarea {{
+        color: var(--text) !important;
+        -webkit-text-fill-color: var(--text) !important;
+        background: var(--input) !important;
+    }}
+
+    [data-testid="stChatInput"] textarea::placeholder {{
+        color: var(--muted) !important;
+        opacity: 1;
+    }}
+
+    [data-testid="stChatInput"] button {{
+        color: var(--accent) !important;
+    }}
+
+    header[data-testid="stHeader"] {{
+        background: transparent;
+    }}
+
+    /* TABLET */
+
+    @media (max-width: 1024px) {{
+
+        .main .block-container {{
+            padding-left: 1rem;
+            padding-right: 1rem;
+        }}
+
+        .chat-bubble {{
+            max-width: 85%;
+        }}
+
+        .sidebar-logo img {{
+            width: 150px;
+        }}
+    }}
+
+    /* MOBILE */
+
+    @media (max-width: 640px) {{
+
+        .main .block-container {{
+            padding: 0.6rem 0.7rem 4.5rem 0.7rem;
+        }}
+
+        .top-bar {{
+            padding: 12px;
+            border-radius: 12px;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 4px;
+            margin-bottom: 15px;
+        }}
+
+        .top-brand {{
+            font-size: 17px;
+        }}
+
+        .top-tagline {{
+            font-size: 11px;
+        }}
+
+        .welcome-title {{
+            font-size: 22px;
+            margin-top: 35px;
+        }}
+
+        .welcome-subtitle {{
+            font-size: 13px;
+        }}
+
+        .chat-area {{
+            min-height: 55vh;
+            padding: 5px 0;
+        }}
+
+        .chat-row {{
+            gap: 7px;
+            margin: 16px 0;
+        }}
+
+        .chat-bubble {{
+            max-width: 88%;
+            padding: 11px 13px;
+            font-size: 14px;
+            line-height: 1.7;
+        }}
+
+        .ron-avatar {{
+            width: 37px;
+            height: 37px;
+        }}
+
+        .message-name {{
+            font-size: 12px;
+        }}
+
+        [data-testid="stChatInput"] {{
+            border-radius: 13px;
+        }}
+    }}
+
+    /* كل الشاشات */
+
+    .chat-bubble {{
+        overflow-wrap: anywhere;
+        word-break: break-word;
+        unicode-bidi: plaintext;
+        text-align: start;
+    }}
+
+    [data-testid="stSidebar"] .stButton button {{
+        text-align: start;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }}
+
+    img {{
+        max-width: 100%;
+    }}
+
+    @media (max-width: 1024px) {{
+        [data-testid="stSidebar"] {{
+            min-width: 260px;
+        }}
+    }}
+
+    @media (max-width: 640px) {{
+        [data-testid="stSidebar"] {{
+            min-width: 82vw;
+            max-width: 88vw;
+        }}
+
+        [data-testid="stSidebar"] .stButton button {{
+            min-height: 44px;
+        }}
+
+        [data-testid="stChatInput"] textarea {{
+            font-size: 16px;
+        }}
+    }}
+
+    </style>
+    """,
+    unsafe_allow_html=True
+)
+
+# =====================================================
+# 8. TOP HEADER
+# =====================================================
+
+_top_brand = "RUNE AI" if st.session_state.subject == "general" else "RUNE EDUCATION"
+
+st.markdown(
+    f"""
+    <div class="top-bar">
+        <div class="top-brand">
+            ✦ {_top_brand}
+        </div>
+        <div class="top-tagline">
+            ✦ &nbsp; Learn &nbsp; • &nbsp; Explore &nbsp; • &nbsp; Grow
+        </div>
+    </div>
+    """,
+    unsafe_allow_html=True
+)
+
+# =====================================================
+# 9. CHAT DISPLAY
+# =====================================================
+
+subject = st.session_state.subject
+
+store = st.session_state.store
+chat_id = st.session_state.chat_id
+
+if chat_id not in store.chats:
+    chat_id = st.session_state.chat_id = None
+
+messages = store.messages(chat_id) if chat_id else []
+
+if subject == "general":
+    subtitle = "Say hi to RON 👋 or choose a subject from the sidebar"
+else:
+    subtitle = html.escape("Subject: " + " ".join(subject_info(subject)[:2]))
+
+if not messages:
+
+    st.markdown(
+        f"""
+        <div class="welcome-title">
+            Welcome to {"RUNE AI" if subject == "general" else "RUNE EDUCATION"}!
+        </div>
+        <div class="welcome-subtitle">
+            {subtitle}
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
+
+else:
+
+    st.markdown(
+        f'<div class="welcome-subtitle">{subtitle}</div>',
+        unsafe_allow_html=True
+    )
+
+def media_html(message):
+    """صور مصغّرة وأسماء الملفات جوه الفقاعة."""
+    parts = []
+    for item in message.get("media", []):
+        kind = item.get("kind")
+        name = html.escape(str(item.get("name", "")))
+        if kind == "image":
+            key = "thumb_" + str(item.get("file"))
+            if key not in st.session_state:
+                try:
+                    data = store.media_path(item["file"]).read_bytes()
+                    st.session_state[key] = base64.b64encode(
+                        thumbnail(data)
+                    ).decode("ascii")
+                except (OSError, AIError, KeyError):
+                    st.session_state[key] = ""
+            if st.session_state[key]:
+                parts.append(
+                    '<img class="msg-img" '
+                    f'src="data:image/jpeg;base64,{st.session_state[key]}">'
+                )
+                continue
+        icon = {"audio": "🎤", "video": "🎬", "image": "🖼️"}.get(kind, "📄")
+        parts.append(f'<span class="file-chip">{icon} {name}</span>')
+    return "".join(parts)
+
+
+def media_players(message, index):
+    """مشغّل الصوت والفيديو وزر تحميل الصور المولّدة."""
+    for n, item in enumerate(message.get("media", [])):
+        path = store.media_path(item.get("file", ""))
+        kind = item.get("kind")
+        if not path.exists():
+            continue
+        try:
+            if kind == "audio" and hasattr(st, "audio"):
+                st.audio(path.read_bytes())
+            elif kind == "video" and hasattr(st, "video"):
+                st.video(path.read_bytes())
+            elif (
+                kind == "image" and message["role"] == "assistant"
+                and hasattr(st, "download_button")
+            ):
+                st.download_button(
+                    "⬇️ Download image",
+                    data=path.read_bytes(),
+                    file_name=item.get("name") or "rune_image.jpg",
+                    mime="image/jpeg",
+                    key=f"dl_{chat_id}_{index}_{n}"
+                )
+        except Exception:
+            pass
+
+
+for index, message in enumerate(messages):
+
+    content = html.escape(message["content"])
+    content = content.replace("\n", "<br>")
+    attached = media_html(message)
+
+    if message["role"] == "user":
+
+        st.markdown(
+            f"""
+            <div class="chat-row user-row">
+                <div class="chat-bubble user-bubble">
+                    <div class="message-name">You</div>
+                    {content}{attached}
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True
+        )
+        media_players(message, index)
+
+    else:
+
+        avatar = ""
+
+        if logo_base64:
+            # صورة RON في سطر واحد، من غير أسطر فاضية
+            avatar = (
+                '<img class="ron-avatar" '
+                f'src="data:image/jpeg;base64,{logo_base64}">'
+            )
+
+        st.markdown(
+            f"""
+            <div class="chat-row ai-row">{avatar}
+                <div class="chat-bubble ai-bubble">
+                    <div class="message-name">RON</div>
+                    {content}{attached}
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True
+        )
+        media_players(message, index)
+
+# =====================================================
+# 10. CHAT INPUT
+# =====================================================
+
+# دعم المرفقات: النسخ الجديدة من Streamlit فيها زرار 📎 جوه خانة الكتابة،
+# والنسخ القديمة بنديها قائمة "Attach" فوق الخانة.
+_params = inspect.signature(st.chat_input).parameters
+NATIVE_FILES = "accept_file" in _params
+
+if "attach_n" not in st.session_state:
+    st.session_state.attach_n = 0
+
+extra_files = []
+
+if NATIVE_FILES:
+    _options = {"accept_file": "multiple"}
+    if "accept_audio" in _params:
+        _options["accept_audio"] = True
+    entry = st.chat_input("✦  Message RON...", **_options)
+    if entry is None or isinstance(entry, str):
+        prompt, files = entry, []
+    else:
+        prompt = (getattr(entry, "text", None) or "").strip()
+        files = list(getattr(entry, "files", None) or [])
+        _voice = getattr(entry, "audio", None)
+        if _voice is not None:
+            files.append(_voice)
+else:
+    with st.expander("📎 Attach photos, files, video or voice"):
+        st.caption("Pick your files, then type a message and press Enter.")
+        picked = st.file_uploader(
+            "Files",
+            accept_multiple_files=True,
+            key=f"attach_files_{st.session_state.attach_n}",
+            label_visibility="collapsed"
+        )
+        extra_files = list(picked or [])
+        if hasattr(st, "audio_input"):
+            voice = st.audio_input(
+                "🎤 Record a voice message",
+                key=f"attach_voice_{st.session_state.attach_n}"
+            )
+            if voice is not None:
+                extra_files.append(voice)
+    prompt = st.chat_input("✦  Message RON...")
+    files = extra_files
+
+if prompt or files:
+
+    prompt = prompt or ""
+
+    if chat_id is None:
+        chat_id = st.session_state.chat_id = store.create(subject)
+
+    # ذاكرة RON تبقى بتاعة الشات ده بس
+    tutor = st.session_state.assistant.tutor
+    if tutor is not None:
+        tutor.history[subject] = [
+            {"role": m["role"], "content": m["content"]}
+            for m in store.messages(chat_id)[-6:]
+            if m["content"]
+        ]
+
+    # نحفظ المرفقات على الجهاز ونجهزها
+    saved, attachments, skipped = [], [], []
+
+    for upload in files[:MAX_FILES]:
+        name = getattr(upload, "name", None) or "voice.wav"
+        data = upload.getvalue()
+        kind = classify(name, getattr(upload, "type", "") or "")
+        if too_big(kind, len(data)):
+            skipped.append(name)
+            continue
+        file_id = store.save_media(name, data)
+        if file_id:
+            saved.append({"kind": kind, "name": name, "file": file_id})
+            attachments.append(Attachment(name, data, getattr(upload, "type", "") or ""))
+
+    if len(files) > MAX_FILES:
+        skipped.extend(["(more than %d files)" % MAX_FILES])
+
+    store.add(chat_id, "user", prompt, media=saved)
+
+    assistant = st.session_state.assistant
+    generated = []
+
+    if attachments or (
+        wants_draw(prompt) and assistant.media_ready()
+    ):
+        from education.chat import danger_reply
+
+        danger = danger_reply(prompt) if prompt else None
+
+        if danger:
+            response = danger
+        else:
+            try:
+                with st.spinner("RON is working on it..."):
+                    result = assistant.handle_media(
+                        prompt, attachments, subject
+                    )
+                response = result.text
+                for data, name in result.images:
+                    file_id = store.save_media(name, data)
+                    if file_id:
+                        generated.append(
+                            {"kind": "image", "name": name, "file": file_id}
+                        )
+            except AIError as error:
+                response = f"مقدرتش أعالج الطلب ده: {error}"
+    else:
+        response = assistant.process_question(prompt, subject)
+
+    if skipped:
+        response += (
+            "\n\n(المرفقات دي اتجاهلت لأنها كبيرة أو كتير: "
+            + "، ".join(skipped) + ")"
+        )
+
+    store.add(chat_id, "assistant", response, media=generated)
+
+    st.session_state.attach_n += 1  # يفضّي خانة المرفقات
+
+    st.rerun()
+
+# =====================================================
+# 11. LOGO CHECK
+# =====================================================
+
+if not logo_base64:
+    st.sidebar.warning(
+        "Missing image file: ron_logo.jpg"
+    )
