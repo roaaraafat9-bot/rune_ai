@@ -577,16 +577,30 @@ st.markdown(
     /* CHAT INPUT */
 
     [data-testid="stChatInput"] {{
-        background: var(--input);
+        background: rgba(120, 140, 170, 0.10) !important;
+        -webkit-backdrop-filter: blur(6px);
+        backdrop-filter: blur(6px);
         border: 1px solid var(--border);
         border-radius: 17px;
         box-shadow: 0 0 12px rgba(0, 110, 255, 0.15);
     }}
 
+    [data-testid="stChatInput"] > div,
+    [data-testid="stChatInput"] div[data-baseweb],
+    [data-testid="stChatInput"] div[data-baseweb] > div {{
+        background: transparent !important;
+    }}
+
+    [data-testid="stBottom"],
+    [data-testid="stBottom"] > div,
+    [data-testid="stBottomBlockContainer"] {{
+        background: transparent !important;
+    }}
+
     [data-testid="stChatInput"] textarea {{
         color: var(--text) !important;
         -webkit-text-fill-color: var(--text) !important;
-        background: var(--input) !important;
+        background: transparent !important;
     }}
 
     [data-testid="stChatInput"] textarea::placeholder {{
