@@ -1,0 +1,13 @@
+[
+  {
+    "term": "Salts and aqueous solutions (hydrolysis) الأملاح والمحاليل المائية",
+    "questions": [
+      "الأملاح والمحاليل المائية",
+      "التحلل المائي للأملاح",
+      "المحلول المنظم",
+      "محاليل الأملاح حمضية أو قاعدية",
+      "salt hydrolysis buffer solution"
+    ],
+    "answer": "ملح حمض قوي وقاعدة قوية (NaCl) متعادل pH = 7. ملح قاعدة قوية وحمض ضعيف (CH₃COONa) قاعدي. ملح حمض قوي وقاعدة ضعيفة (NH₄Cl) حمضي.\nالسبب: الأيون الناتج من الضعيف يتحلل مائياً ويعطي H⁺ أو OH⁻.\nالمحلول المنظم (حمض ضعيف + ملحه) يقاوم تغير pH عند إضافة قليل من حمض أو قاعدة، وبيُحسب بـ pH = pKa + log([الملح]/[الحمض]).\n\n✍️ In the exam: a buffer is a weak acid with its salt (or a weak base with its salt) and resists pH change."
+  }
+]

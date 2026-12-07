@@ -1,0 +1,13 @@
+[
+  {
+    "term": "Solubility product حاصل الإذابة",
+    "questions": [
+      "حاصل الإذابة Ksp",
+      "حاصل الإذابة",
+      "ذوبانية الأملاح قليلة الذوبان",
+      "التأثير الأيوني المشترك",
+      "solubility product Ksp common ion"
+    ],
+    "answer": "للملح قليل الذوبان AgCl: Ksp = [Ag⁺][Cl⁻]. وللملح A₂B: Ksp = [A⁺]² [B²⁻].\nمثال: AgCl ذوبانيته s فقط ← Ksp = s² ← لو Ksp = 1.6×10⁻¹⁰ يبقى s = 1.26×10⁻⁵ mol/L.\nيترسب الملح لما حاصل التركيزات الأيونية Q > Ksp. إضافة أيون مشترك تقلل الذوبانية.\n\n✍️ In the exam: precipitation occurs when Q > Ksp; a common ion decreases solubility."
+  }
+]

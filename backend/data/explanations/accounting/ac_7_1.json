@@ -1,0 +1,13 @@
+[
+  {
+    "term": "Depreciation methods طرق الإهلاك",
+    "questions": [
+      "طرق الإهلاك",
+      "القسط الثابت والقسط المتناقص",
+      "طريقة القسط الثابت",
+      "طريقة الرصيد المتناقص",
+      "straight line reducing balance depreciation"
+    ],
+    "answer": "القسط الثابت: (التكلفة − الخردة) ÷ العمر، نفس المبلغ كل سنة.\nالقسط المتناقص: نسبة ثابتة × القيمة الدفترية، فالقسط بيقل مع السنين.\nمثال: آلة 80,000، 20% قسط متناقص: سنة 1 = 16,000 (القيمة الدفترية 64,000)، سنة 2 = 12,800 (القيمة 51,200).\n\n✍️ In the exam: straight-line gives equal charges; reducing balance gives a higher charge in early years."
+  }
+]

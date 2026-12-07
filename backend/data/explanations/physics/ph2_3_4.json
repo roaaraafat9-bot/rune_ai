@@ -1,0 +1,12 @@
+[
+  {
+    "term": "Motion of charged particles in a magnetic field حركة الجسيمات المشحونة في مجال مغناطيسي",
+    "questions": [
+      "حركة الجسيمات المشحونة في مجال مغناطيسي",
+      "نصف قطر مسار جسيم مشحون في مجال",
+      "القوة المغناطيسية على شحنة متحركة",
+      "motion of a charged particle in a magnetic field"
+    ],
+    "answer": "القوة على شحنة متحركة F = q v B sin θ، وهي دايماً عمودية على السرعة، فما بتغيّرش الطاقة الحركية.\nلو الشحنة دخلت عمودياً على المجال بتتحرك في دائرة: q v B = m v² / r ← r = m v / q B.\nمثال: بروتون v = 10⁶ م/ث و B = 0.1 T: r = 1.67×10⁻²⁷ × 10⁶ ÷ (1.6×10⁻¹⁹ × 0.1) ≈ 0.10 م.\n\n✍️ In the exam: F = q v B, and r = m v / (q B) for circular motion."
+  }
+]

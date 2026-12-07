@@ -1,0 +1,13 @@
+[
+  {
+    "term": "Reactions at the electrodes (electrolysis) التفاعلات عند الأقطاب",
+    "questions": [
+      "التفاعلات عند الأقطاب الكهربائية",
+      "التحليل الكهربائي للماء",
+      "التحليل الكهربائي لمحلول كلوريد الصوديوم",
+      "التحليل الكهربائي لمصهور",
+      "electrolysis reactions at electrodes"
+    ],
+    "answer": "في التحليل الكهربائي الطاقة الكهربية بتحدث تفاعلاً غير تلقائي. الأنود (+) تحدث عنده أكسدة والكاثود (−) يحدث عنده اختزال.\nمنصهر NaCl: كاثود Na⁺ + e⁻ → Na، أنود 2Cl⁻ → Cl₂ + 2e⁻.\nمحلول NaCl المركز: كاثود 2H₂O + 2e⁻ → H₂ + 2OH⁻، أنود 2Cl⁻ → Cl₂ + 2e⁻، ويتكون NaOH في المحلول.\nالماء المحمض: كاثود H₂ وأنود O₂ بنسبة حجم 2 : 1.\n\n✍️ In the exam: in electrolysis the anode is positive and the cathode is negative."
+  }
+]

@@ -1,0 +1,13 @@
+[
+  {
+    "term": "Reaction rate سرعة التفاعل",
+    "questions": [
+      "سرعة التفاعل",
+      "معدل التفاعل الكيميائي",
+      "قانون السرعة ورتبة التفاعل",
+      "ثابت السرعة k",
+      "reaction rate rate law order"
+    ],
+    "answer": "سرعة التفاعل = التغير في تركيز مادة ÷ الزمن (mol/L·s).\nقانون السرعة: Rate = k [A]ᵐ [B]ⁿ والرتبة الكلية = m + n، وبتتحدد عملياً من التجارب مش من معاملات المعادلة.\nمثال: لو Rate = k[A]² وتركيز A زاد للضعف تزيد السرعة 4 مرات.\n\n✍️ In the exam: the order is found experimentally, not from the balanced equation coefficients."
+  }
+]

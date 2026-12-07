@@ -1,0 +1,13 @@
+[
+  {
+    "term": "Purchases ledger control account حساب مراقبة المشتريات",
+    "questions": [
+      "حساب مراقبة دفتر أستاذ المشتريات",
+      "حساب المراقبة للموردين",
+      "رصيد الموردين",
+      "مشتريات آجلة مجهولة",
+      "purchases ledger control account"
+    ],
+    "answer": "حساب مراقبة الموردين دائن برصيد أول + المشتريات الآجلة، ومدين بالمدفوعات والخصم المكتسب ومردودات المشتريات.\nمثال: رصيد أول 12,000، مشتريات 60,000، مدفوعات 55,000، خصم مكتسب 1,000 ← الرصيد = 12,000 + 60,000 − 56,000 = 16,000.\n\n✍️ In the exam: purchases ledger control is credited with credit purchases and debited with payments."
+  }
+]

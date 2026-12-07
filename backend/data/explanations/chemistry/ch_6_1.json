@@ -1,0 +1,12 @@
+[
+  {
+    "term": "Total pressure and partial pressure الضغط الكلي والضغط الجزئي",
+    "questions": [
+      "الضغط الكلي والضغط الجزئي",
+      "قانون دالتون للضغوط الجزئية",
+      "الكسر المولي والضغط الجزئي",
+      "Dalton's law of partial pressures"
+    ],
+    "answer": "قانون دالتون: الضغط الكلي لخليط غازات = مجموع الضغوط الجزئية لكل غاز: P_total = P₁ + P₂ + …\nالضغط الجزئي لغاز = الكسر المولي × الضغط الكلي: P_i = x_i P_total.\nمثال: خليط 2 mol N₂ و3 mol O₂ عند ضغط كلي 5 atm: x(N₂) = 2/5 ← P(N₂) = 2 atm و P(O₂) = 3 atm.\n\n✍️ In the exam: P_i = mole fraction × P_total."
+  }
+]

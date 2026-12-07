@@ -1,0 +1,13 @@
+[
+  {
+    "term": "Efficiency ratios نسب الكفاءة",
+    "questions": [
+      "نسب الكفاءة",
+      "معدل دوران المخزون",
+      "فترة تحصيل العملاء",
+      "فترة سداد الموردين",
+      "inventory turnover receivable days efficiency ratios"
+    ],
+    "answer": "دوران المخزون = تكلفة المبيعات ÷ متوسط المخزون. فترة التحصيل = العملاء ÷ المبيعات الآجلة × 365. فترة السداد = الموردين ÷ المشتريات الآجلة × 365.\nمثال: تكلفة مبيعات 150,000 ومتوسط مخزون 30,000 ← دوران 5 مرات (كل 73 يوم).\n\n✍️ In the exam: a higher inventory turnover usually means more efficient stock management."
+  }
+]

@@ -1,0 +1,12 @@
+[
+  {
+    "term": "Boiling point elevation and freezing point depression ارتفاع درجة الغليان وانخفاض درجة التجمد",
+    "questions": [
+      "ارتفاع درجة الغليان وانخفاض درجة التجمد",
+      "ثابت الغليان والتجمد",
+      "انخفاض درجة التجمد للمحلول",
+      "boiling point elevation freezing point depression"
+    ],
+    "answer": "ΔT_b = K_b × m × i و ΔT_f = K_f × m × i (m المولالية و i عدد الأيونات). للماء K_b = 0.512 و K_f = 1.86 °C·kg/mol.\nمثال: 1 mol جلوكوز في 1 كجم ماء: ΔT_f = 1.86 ← يتجمد عند −1.86 °C. ولو NaCl (i = 2) بنفس التركيز: ΔT_f = 3.72 °C.\n\n✍️ In the exam: ΔT = K × m × i; the solution freezes lower and boils higher than the pure solvent."
+  }
+]

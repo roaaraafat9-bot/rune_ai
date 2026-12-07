@@ -1,0 +1,12 @@
+[
+  {
+    "term": "Supply chain سلسلة الإمداد",
+    "questions": [
+      "سلسلة الإمداد",
+      "الموردون والتوزيع",
+      "المخزون في سلسلة الإمداد",
+      "supply chain"
+    ],
+    "answer": "سلسلة الإمداد كل الخطوات من المورد للعميل: مواد خام ← إنتاج ← تخزين ← توزيع ← عميل.\nتأخير مورد واحد ممكن يوقف الإنتاج، فتحتاج علاقات جيدة وبدائل وإدارة مخزون.\n\n✍️ In the exam: a delay at one point in the supply chain can disrupt the whole production."
+  }
+]

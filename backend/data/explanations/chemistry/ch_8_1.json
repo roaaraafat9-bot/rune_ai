@@ -1,0 +1,13 @@
+[
+  {
+    "term": "Properties of solutions خصائص المحاليل",
+    "questions": [
+      "خصائص المحاليل",
+      "التركيز المولاري والمولالي",
+      "الكسر المولي والنسبة المئوية",
+      "الخواص التجميعية للمحاليل",
+      "molarity molality solutions colligative properties"
+    ],
+    "answer": "المولارية M = عدد المولات ÷ لتر محلول. المولالية m = عدد المولات ÷ كجم مذيب. الكسر المولي = مولات المذاب ÷ المولات الكلية.\nمثال: 20 جم NaOH (الكتلة المولية 40) في 500 مل: n = 0.5 mol ← M = 0.5 ÷ 0.5 = 1.0 mol/L.\nالخواص التجميعية (ضغط البخار، الغليان، التجمد، الأسموزي) بتعتمد على عدد دقائق المذاب مش نوعه.\n\n✍️ In the exam: colligative properties depend on the number of solute particles, not their identity."
+  }
+]

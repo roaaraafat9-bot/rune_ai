@@ -1,0 +1,13 @@
+[
+  {
+    "term": "Refraction of light and total internal reflection انكسار الضوء والانعكاس الكلي الداخلي",
+    "questions": [
+      "انكسار الضوء والانعكاس الكلي الداخلي",
+      "معامل الانكسار",
+      "الزاوية الحرجة",
+      "قانون سنل للضوء",
+      "total internal reflection critical angle"
+    ],
+    "answer": "معامل الانكسار n = c / v (سرعة الضوء في الفراغ ÷ سرعته في الوسط).\nقانون سنل: n₁ sin θ₁ = n₂ sin θ₂.\nالانعكاس الكلي الداخلي: بيحصل لما الضوء يمشي من وسط كثيف لوسط أقل كثافة وزاوية السقوط أكبر من الزاوية الحرجة θ_c، حيث sin θ_c = n₂ / n₁.\nمثال: زجاج n = 1.5 بالنسبة للهواء: sin θ_c = 1/1.5 ← θ_c ≈ 41.8°.\n\n✍️ In the exam: total internal reflection needs n₁ > n₂ and incidence angle > critical angle."
+  }
+]

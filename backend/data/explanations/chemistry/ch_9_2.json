@@ -1,0 +1,13 @@
+[
+  {
+    "term": "Chemical equilibrium الاتزان الكيميائي",
+    "questions": [
+      "الاتزان الكيميائي",
+      "ثابت الاتزان Kc",
+      "التفاعلات الانعكاسية",
+      "ثابت الاتزان Kp",
+      "chemical equilibrium constant Kc"
+    ],
+    "answer": "التفاعل الانعكاسي يصل لاتزان لما تتساوى سرعة التفاعل الأمامي والعكسي وتثبت التراكيز.\nلتفاعل aA + bB ⇌ cC + dD: Kc = [C]ᶜ[D]ᵈ ÷ [A]ᵃ[B]ᵇ (المواد الصلبة والسوائل النقية لا تظهر).\nمثال: N₂ + 3H₂ ⇌ 2NH₃ عند الاتزان [N₂]=1 و[H₂]=2 و[NH₃]=4: Kc = 16 ÷ (1×8) = 2.\nKc كبيرة (>1) يعني النواتج مفضلة، وصغيرة يعني المتفاعلات مفضلة. Kp = Kc (RT)^Δn.\n\n✍️ In the exam: Kc = [products]^coefficients ÷ [reactants]^coefficients; pure solids and liquids are omitted."
+  }
+]

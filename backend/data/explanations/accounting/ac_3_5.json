@@ -1,0 +1,13 @@
+[
+  {
+    "term": "Posting subsidiary books and control totals الترحيل من الدفاتر المساعدة",
+    "questions": [
+      "الترحيل من الدفاتر المساعدة إلى الأستاذ",
+      "الأستاذ المساعد",
+      "إجماليات الدفاتر المساعدة",
+      "حساب الرقابة",
+      "posting from subsidiary books to ledger"
+    ],
+    "answer": "يترحل من كل دفتر مساعد: الأفراد (عملاء وموردين) في الأستاذ المساعد، والإجماليات في حسابات الأستاذ العام.\nالأستاذ العام يحتوي حسابات الرقابة (المدينون والدائنون)، وأرصدة الأفراد لازم يطلع مجموعها = رصيد حساب الرقابة.\n\n✍️ In the exam: the sum of individual debtors' balances must equal the control account total."
+  }
+]
