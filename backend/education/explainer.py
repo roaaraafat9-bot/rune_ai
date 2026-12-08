@@ -32,9 +32,9 @@ SUBJECTS = {
     "accounting": ("🧮", "Accounting", "المعادلة المحاسبية"),
     "business": ("💼", "Business", "تحليل SWOT"),
     "psychology": ("🧠", "Psychology", "الذكاءات المتعددة"),
-    "italian": ("🍕", "Italian", ""),
-    "french": ("🥐", "French", ""),
-    "german": ("🥨", "German", ""),
+    "italian": ("🍕", "Italian", "تصريف الفعل essere"),
+    "french": ("🥐", "French", "الماضي المركب في الفرنسي"),
+    "german": ("🥨", "German", "الحالات الإعرابية في الألماني"),
 }
 
 # ترتيب البحث (غير ترتيب القايمة): المواد دي بندور فيها الأول

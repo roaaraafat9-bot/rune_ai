@@ -25,6 +25,7 @@ from education.media import (
 from core.mistral_engine import AIError
 from education.explainer import subject_info
 from core.chat_store import ChatStore
+from core.accounts import auth_enabled, require_login, SupabaseChatStore
 
 # =====================================================
 # 2. PAGE CONFIGURATION
@@ -38,6 +39,12 @@ st.set_page_config(
 )
 
 # =====================================================
+# 2.5 LOGIN (كل مستخدم يشوف شاتاته بس)
+# =====================================================
+
+ACCOUNTS = require_login(st) if auth_enabled() else None
+
+# =====================================================
 # 3. SESSION STATE
 # =====================================================
 
@@ -46,7 +53,12 @@ if "assistant" not in st.session_state:
 
 # تاريخ الشاتات محفوظ في ملف جنب app.py (فاضل بعد إعادة التشغيل)
 if "store" not in st.session_state:
-    st.session_state.store = ChatStore(Path(__file__).parent / "chat_history")
+    if ACCOUNTS is not None:
+        st.session_state.store = SupabaseChatStore(
+            ACCOUNTS, Path(__file__).parent / "chat_history"
+        )
+    else:
+        st.session_state.store = ChatStore(Path(__file__).parent / "chat_history")
 
 # الشات المفتوح دلوقتي (None = شات جديد لسه فاضي)
 if "chat_id" not in st.session_state:
@@ -149,6 +161,13 @@ blue_bg_base64 = load_image(BLUE_BG_PATH)
 # =====================================================
 
 with st.sidebar:
+    if ACCOUNTS is not None:
+        st.caption("👤 " + str(ACCOUNTS.email))
+        if st.button("Sign out", key="sign_out"):
+            ACCOUNTS.sign_out()
+            for key in list(st.session_state.keys()):
+                del st.session_state[key]
+            st.rerun()
 
     if logo_base64:
         st.markdown(
