@@ -33,21 +33,21 @@ def auth_enabled():
 
 
 def friendly_error(error):
-    """رسالة بالمصري للمستخدم من غير ما نكشف تفاصيل تقنية."""
+    """Short English message for the user (details kept brief, no secrets)."""
     text = str(error).lower()
     if "invalid login" in text or "invalid credentials" in text:
-        return "الإيميل أو الباسورد غلط."
+        return "Wrong email or password."
     if "already" in text and "regist" in text:
-        return "الإيميل ده مسجل قبل كده، جربي تسجيل الدخول."
+        return "This email is already registered. Try signing in."
     if "confirm" in text:
-        return "لازم تأكدي الإيميل الأول من الرسالة اللي وصلتلك."
+        return "Please confirm your email first (check your inbox)."
     if "password" in text:
-        return "الباسورد ضعيف، لازم %d حروف على الأقل." % MIN_PASSWORD
+        return "Password too weak, use at least %d characters." % MIN_PASSWORD
     if "rate" in text or "too many" in text:
-        return "محاولات كتير، استني شوية وجربي تاني."
-    if "email" in text:
-        return "الإيميل مش مظبوط."
-    return "حصلت مشكلة في الاتصال، جربي تاني بعد شوية."
+        return "Too many attempts, please wait a bit and try again."
+    if "api key" in text or "apikey" in text:
+        return "Invalid Supabase key in the app settings."
+    return "Could not connect (%s). Please try again." % str(error)[:100]
 
 
 class Accounts:
@@ -76,7 +76,7 @@ class Accounts:
     def sign_in(self, email, password):
         email = (email or "").strip().lower()
         if not EMAIL_RE.match(email) or not password:
-            return False, "اكتبي الإيميل والباسورد."
+            return False, "Enter your email and password."
         try:
             response = self.client.auth.sign_in_with_password(
                 {"email": email, "password": password}
@@ -85,14 +85,14 @@ class Accounts:
             return False, friendly_error(error)
         if self._adopt(response):
             return True, ""
-        return False, "الإيميل أو الباسورد غلط."
+        return False, "Wrong email or password."
 
     def sign_up(self, email, password):
         email = (email or "").strip().lower()
         if not EMAIL_RE.match(email):
-            return False, "الإيميل مش مظبوط."
+            return False, "Invalid email address."
         if len(password or "") < MIN_PASSWORD:
-            return False, "الباسورد لازم %d حروف على الأقل." % MIN_PASSWORD
+            return False, "Password must be at least %d characters." % MIN_PASSWORD
         try:
             response = self.client.auth.sign_up(
                 {"email": email, "password": password}
@@ -101,7 +101,7 @@ class Accounts:
             return False, friendly_error(error)
         if self._adopt(response):
             return True, ""
-        return False, "اتعمل الحساب! افتحي الإيميل وأكدي الرسالة وبعدين سجلي دخول."
+        return False, "Account created! Confirm the email we sent you, then sign in."
 
     def refresh(self):
         """بيجدد التوكن لو خلص (ساعة). بيرجع True لو نجح."""
@@ -251,6 +251,6 @@ def require_login(st):
             ok, message = accounts.sign_up(email, password)
             if ok:
                 st.rerun()
-            st.info(message) if "اتعمل" in message else st.error(message)
+            st.info(message) if "Account created" in message else st.error(message)
 
     st.stop()
