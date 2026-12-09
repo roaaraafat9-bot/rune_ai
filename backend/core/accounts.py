@@ -262,6 +262,20 @@ def _write_cookie(st, value):
     components.html(script, height=20)
 
 
+def _bounce_cookie(st):
+    """لو الكوكي موجود في المتصفح، بنعيد تحميل الصفحة بالتوكن (مرة واحدة)."""
+    import streamlit.components.v1 as components
+    components.html(
+        "<div id='m' style='font:11px sans-serif;color:#888'></div><script>"
+        "var m=document.getElementById('m');try{var p=window.parent;"
+        "var c=p.document.cookie.match(/%s=([^;]+)/);"
+        "m.textContent='debug browser cookie: '+(c?'yes':'no');"
+        "if(c){p.location.replace(p.location.pathname+'?rt='+c[1]);}}"
+        "catch(e){m.textContent='debug read error: '+e;}</script>" % COOKIE,
+        height=20,
+    )
+
+
 def log_out(st, accounts):
     """تسجيل خروج: بيمسح الجلسة والكوكي."""
     accounts.sign_out()
@@ -279,10 +293,21 @@ def require_login(st):
     # بعد تسجيل خروج: امسحي الكوكي ومترجعيش تدخلي أوتوماتيك
     if st.session_state.get("_clear_cookie") and not accounts.user_id:
         _write_cookie(st, None)
-    elif not accounts.user_id and accounts.restore(_read_cookie(st)):
-        st.session_state["_save_cookie"] = True
-    elif not accounts.user_id and _read_cookie(st):
-        _write_cookie(st, None)  # توكن قديم/منتهي
+    elif not accounts.user_id:
+        token = _read_cookie(st)
+        try:
+            token = token or st.query_params.get("rt")
+            if st.query_params.get("rt"):
+                st.query_params.clear()
+        except Exception:
+            pass
+        if token:
+            if accounts.restore(token):
+                st.session_state["_save_cookie"] = True
+            else:
+                _write_cookie(st, None)  # توكن قديم/منتهي
+        else:
+            _bounce_cookie(st)  # JS بيقرا الكوكي ويرجع بالتوكن في اللينك
 
     if accounts.user_id:
         st.session_state.pop("_clear_cookie", None)
