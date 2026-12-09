@@ -253,26 +253,38 @@ def _write_cookie(st, value):
     else:
         cookie = "%s=; max-age=0; path=/; SameSite=None; Secure" % COOKIE
     script = (
-        "<div id='m' style='font:11px sans-serif;color:#888'></div><script>"
-        "var m=document.getElementById('m');try{var d=window.parent.document;"
-        "d.cookie=%s;m.textContent='debug cookie write: '+"
-        "(d.cookie.indexOf('%s=')>=0?'ok':'blocked');}"
-        "catch(e){m.textContent='debug cookie write error: '+e;}</script>"
-    ) % (json.dumps(cookie), COOKIE)
-    components.html(script, height=20)
+        "<script>try{window.parent.document.cookie=%s;}catch(e){}</script>"
+    ) % json.dumps(cookie)
+    components.html(script, height=0)
 
 
-def _bounce_cookie(st):
-    """لو الكوكي موجود في المتصفح، بنعيد تحميل الصفحة بالتوكن (مرة واحدة)."""
+BOX_LABEL = "rune_rt_box"
+
+
+def _cookie_to_box(st):
+    """بيقرا الكوكي من المتصفح ويحطه في خانة مخفية عشان Streamlit يشوفه."""
     import streamlit.components.v1 as components
+    st.markdown(
+        "<style>div[data-testid='stTextInput']:has(input[aria-label='%s'])"
+        "{position:absolute;left:-9999px;height:0;overflow:hidden}</style>"
+        % BOX_LABEL,
+        unsafe_allow_html=True,
+    )
+    st.text_input(BOX_LABEL, key="_rt_box", label_visibility="collapsed")
     components.html(
-        "<div id='m' style='font:11px sans-serif;color:#888'></div><script>"
-        "var m=document.getElementById('m');try{var p=window.parent;"
-        "var c=p.document.cookie.match(/%s=([^;]+)/);"
-        "m.textContent='debug browser cookie: '+(c?'yes':'no');"
-        "if(c){p.location.replace(p.location.pathname+'?rt='+c[1]);}}"
-        "catch(e){m.textContent='debug read error: '+e;}</script>" % COOKIE,
-        height=20,
+        "<script>(function(){try{var p=window.parent,d=p.document;"
+        "var c=d.cookie.match(/%s=([^;]+)/);if(!c)return;var n=0;"
+        "var t=setInterval(function(){n++;"
+        "var el=d.querySelector('input[aria-label=\"%s\"]');"
+        "if(!el&&n<40)return;clearInterval(t);if(!el)return;"
+        "var set=Object.getOwnPropertyDescriptor("
+        "p.HTMLInputElement.prototype,'value').set;"
+        "el.focus();set.call(el,c[1]);"
+        "el.dispatchEvent(new p.Event('input',{bubbles:true}));"
+        "el.dispatchEvent(new p.KeyboardEvent('keydown',"
+        "{key:'Enter',code:'Enter',keyCode:13,bubbles:true}));"
+        "el.blur();},100);}catch(e){}})();</script>" % (COOKIE, BOX_LABEL),
+        height=0,
     )
 
 
@@ -294,20 +306,15 @@ def require_login(st):
     if st.session_state.get("_clear_cookie") and not accounts.user_id:
         _write_cookie(st, None)
     elif not accounts.user_id:
-        token = _read_cookie(st)
-        try:
-            token = token or st.query_params.get("rt")
-            if st.query_params.get("rt"):
-                st.query_params.clear()
-        except Exception:
-            pass
-        if token:
-            if accounts.restore(token):
+        token = _read_cookie(st) or st.session_state.get("_rt_box")
+        if token and not st.session_state.get("_rt_tried"):
+            st.session_state["_rt_tried"] = True
+            if accounts.restore(str(token).strip()):
                 st.session_state["_save_cookie"] = True
             else:
                 _write_cookie(st, None)  # توكن قديم/منتهي
-        else:
-            _bounce_cookie(st)  # JS بيقرا الكوكي ويرجع بالتوكن في اللينك
+        elif not st.session_state.get("_rt_tried"):
+            _cookie_to_box(st)
 
     if accounts.user_id:
         st.session_state.pop("_clear_cookie", None)
@@ -326,8 +333,6 @@ def require_login(st):
     )
     st.markdown("## ✦ RUNE AI")
     st.caption("Sign in to keep your chats private.")
-    st.caption("debug: cookie=%s restore_error=%s" % (
-        "yes" if _read_cookie(st) else "no", accounts.last_error))
 
     sign_in_tab, sign_up_tab = st.tabs(["Sign in", "Create account"])
 
