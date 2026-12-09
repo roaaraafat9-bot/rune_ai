@@ -262,28 +262,41 @@ BOX_LABEL = "rune_rt_box"
 
 
 def _cookie_to_box(st):
-    """بيقرا الكوكي من المتصفح ويحطه في خانة مخفية عشان Streamlit يشوفه."""
+    """بيقرا الكوكي من المتصفح ويحطه في خانة مخفية عشان Streamlit يشوفه.
+    وقت التحقق بنخفي شاشة الدخول ونعرض Loading (ولو مفيش كوكي بتظهر فورًا)."""
     import streamlit.components.v1 as components
     st.markdown(
-        "<style>div[data-testid='stTextInput']:has(input[aria-label='%s'])"
-        "{position:absolute;left:-9999px;height:0;overflow:hidden}</style>"
-        % BOX_LABEL,
+        "<style id='rune-hide'>"
+        "div[data-testid='stElementContainer']:has(input[aria-label='%s']),"
+        "div[data-testid='stTextInput']:has(input[aria-label='%s'])"
+        "{position:fixed!important;top:-2000px;height:0;overflow:hidden;"
+        "opacity:0;pointer-events:none}"
+        "div[data-testid='stTabs'],div[data-testid='stHeading'],"
+        "div[data-testid='stCaptionContainer']{display:none!important}"
+        "#rune-loading{display:block!important}</style>"
+        "<div id='rune-loading' style='display:none;text-align:center;"
+        "padding:80px 0;font-size:1.2rem;opacity:.8'>Loading…</div>"
+        % (BOX_LABEL, BOX_LABEL),
         unsafe_allow_html=True,
     )
     st.text_input(BOX_LABEL, key="_rt_box", label_visibility="collapsed")
     components.html(
-        "<script>(function(){try{var p=window.parent,d=p.document;"
-        "var c=d.cookie.match(/%s=([^;]+)/);if(!c)return;var n=0;"
+        "<script>(function(){var p=window.parent,d;try{d=p.document;}"
+        "catch(e){return;}"
+        "function reveal(){['rune-hide','rune-loading'].forEach(function(i){"
+        "var x=d.getElementById(i);if(x)x.remove();});}"
+        "try{var c=d.cookie.match(/%s=([^;]+)/);if(!c){reveal();return;}var n=0;"
         "var t=setInterval(function(){n++;"
-        "var el=d.querySelector('input[aria-label=\"%s\"]');"
-        "if(!el&&n<40)return;clearInterval(t);if(!el)return;"
+        "var el=d.querySelector('input[aria-label=\\"%s\\"]');"
+        "if(!el&&n<40)return;clearInterval(t);if(!el){reveal();return;}"
         "var set=Object.getOwnPropertyDescriptor("
         "p.HTMLInputElement.prototype,'value').set;"
         "el.focus();set.call(el,c[1]);"
         "el.dispatchEvent(new p.Event('input',{bubbles:true}));"
         "el.dispatchEvent(new p.KeyboardEvent('keydown',"
         "{key:'Enter',code:'Enter',keyCode:13,bubbles:true}));"
-        "el.blur();},100);}catch(e){}})();</script>" % (COOKIE, BOX_LABEL),
+        "el.blur();},100);}catch(e){reveal();}})();</script>"
+        % (COOKIE, BOX_LABEL),
         height=0,
     )
 
