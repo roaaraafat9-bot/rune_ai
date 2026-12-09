@@ -247,16 +247,19 @@ def _write_cookie(st, value):
     import json
     import streamlit.components.v1 as components
     if value:
-        cookie = "%s=%s; max-age=%d; path=/; SameSite=Lax; Secure" % (
+        cookie = "%s=%s; max-age=%d; path=/; SameSite=None; Secure" % (
             COOKIE, value, COOKIE_DAYS * 86400
         )
     else:
-        cookie = "%s=; max-age=0; path=/; SameSite=Lax; Secure" % COOKIE
-    components.html(
-        "<script>try{window.parent.document.cookie=%s;}catch(e){}</script>"
-        % json.dumps(cookie),
-        height=0,
-    )
+        cookie = "%s=; max-age=0; path=/; SameSite=None; Secure" % COOKIE
+    script = (
+        "<div id='m' style='font:11px sans-serif;color:#888'></div><script>"
+        "var m=document.getElementById('m');try{var d=window.parent.document;"
+        "d.cookie=%s;m.textContent='debug cookie write: '+"
+        "(d.cookie.indexOf('%s=')>=0?'ok':'blocked');}"
+        "catch(e){m.textContent='debug cookie write error: '+e;}</script>"
+    ) % (json.dumps(cookie), COOKIE)
+    components.html(script, height=20)
 
 
 def log_out(st, accounts):
