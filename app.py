@@ -25,7 +25,7 @@ from education.media import (
 from core.mistral_engine import AIError
 from education.explainer import subject_info
 from core.chat_store import ChatStore
-from core.accounts import auth_enabled, require_login, SupabaseChatStore
+from core.accounts import auth_enabled, require_login, log_out, SupabaseChatStore
 
 # =====================================================
 # 2. PAGE CONFIGURATION
@@ -164,9 +164,7 @@ with st.sidebar:
     if ACCOUNTS is not None:
         st.caption("👤 " + str(ACCOUNTS.email))
         if st.button("Sign out", key="sign_out"):
-            ACCOUNTS.sign_out()
-            for key in list(st.session_state.keys()):
-                del st.session_state[key]
+            log_out(st, ACCOUNTS)
             st.rerun()
 
     if logo_base64:

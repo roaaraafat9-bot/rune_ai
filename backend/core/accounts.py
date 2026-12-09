@@ -72,6 +72,7 @@ class Accounts:
         self.client = client
         self.user_id = None
         self.email = None
+        self.refresh_token = None
 
     def _adopt(self, response):
         session = getattr(response, "session", None)
@@ -81,7 +82,18 @@ class Accounts:
         self.client.postgrest.auth(session.access_token)
         self.user_id = str(user.id)
         self.email = getattr(user, "email", None)
+        self.refresh_token = getattr(session, "refresh_token", None)
         return True
+
+    def restore(self, refresh_token):
+        """يرجّع الجلسة من التوكن المحفوظ في المتصفح (من غير باسورد)."""
+        if not refresh_token:
+            return False
+        try:
+            response = self.client.auth.refresh_session(refresh_token)
+        except Exception:
+            return False
+        return self._adopt(response)
 
     def sign_in(self, email, password):
         email = (email or "").strip().lower()
@@ -132,6 +144,7 @@ class Accounts:
             pass
         self.user_id = None
         self.email = None
+        self.refresh_token = None
 
 
 class SupabaseChatStore(ChatStore):
@@ -216,14 +229,61 @@ class SupabaseChatStore(ChatStore):
             self._remove_remote(cid)
 
 
+COOKIE = "rune_rt"
+COOKIE_DAYS = 30
+
+
+def _read_cookie(st):
+    try:
+        return st.context.cookies.get(COOKIE)
+    except Exception:
+        return None
+
+
+def _write_cookie(st, value):
+    """بيكتب/يمسح الكوكي في المتصفح (value=None يعني مسح)."""
+    import json
+    import streamlit.components.v1 as components
+    if value:
+        cookie = "%s=%s; max-age=%d; path=/; SameSite=Lax; Secure" % (
+            COOKIE, value, COOKIE_DAYS * 86400
+        )
+    else:
+        cookie = "%s=; max-age=0; path=/; SameSite=Lax; Secure" % COOKIE
+    components.html(
+        "<script>try{window.parent.document.cookie=%s;}catch(e){}</script>"
+        % json.dumps(cookie),
+        height=0,
+    )
+
+
+def log_out(st, accounts):
+    """تسجيل خروج: بيمسح الجلسة والكوكي."""
+    accounts.sign_out()
+    for key in list(st.session_state.keys()):
+        del st.session_state[key]
+    st.session_state["_clear_cookie"] = True
+
+
 def require_login(st):
     """بيعرض شاشة الدخول ويوقف الصفحة لحد ما المستخدم يسجل. بيرجع Accounts."""
     if "accounts" not in st.session_state:
         st.session_state.accounts = Accounts()
     accounts = st.session_state.accounts
-    if accounts.user_id:
-        return accounts
 
+    # بعد تسجيل خروج: امسحي الكوكي ومترجعيش تدخلي أوتوماتيك
+    if st.session_state.get("_clear_cookie") and not accounts.user_id:
+        _write_cookie(st, None)
+    elif not accounts.user_id and accounts.restore(_read_cookie(st)):
+        st.session_state["_save_cookie"] = True
+    elif not accounts.user_id and _read_cookie(st):
+        _write_cookie(st, None)  # توكن قديم/منتهي
+
+    if accounts.user_id:
+        st.session_state.pop("_clear_cookie", None)
+        if st.session_state.pop("_save_cookie", False):
+            _write_cookie(st, accounts.refresh_token)
+        return accounts
     st.markdown(
         """
         <style>
@@ -247,6 +307,7 @@ def require_login(st):
         if submitted:
             ok, message = accounts.sign_in(email, password)
             if ok:
+                st.session_state["_save_cookie"] = True
                 st.rerun()
             st.error(message)
 
@@ -260,6 +321,7 @@ def require_login(st):
         if submitted:
             ok, message = accounts.sign_up(email, password)
             if ok:
+                st.session_state["_save_cookie"] = True
                 st.rerun()
             st.info(message) if "Account created" in message else st.error(message)
 
