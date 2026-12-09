@@ -73,6 +73,7 @@ class Accounts:
         self.user_id = None
         self.email = None
         self.refresh_token = None
+        self.last_error = None
 
     def _adopt(self, response):
         session = getattr(response, "session", None)
@@ -91,7 +92,8 @@ class Accounts:
             return False
         try:
             response = self.client.auth.refresh_session(refresh_token)
-        except Exception:
+        except Exception as error:
+            self.last_error = str(error)[:120]
             return False
         return self._adopt(response)
 
@@ -296,6 +298,8 @@ def require_login(st):
     )
     st.markdown("## ✦ RUNE AI")
     st.caption("Sign in to keep your chats private.")
+    st.caption("debug: cookie=%s restore_error=%s" % (
+        "yes" if _read_cookie(st) else "no", accounts.last_error))
 
     sign_in_tab, sign_up_tab = st.tabs(["Sign in", "Create account"])
 
