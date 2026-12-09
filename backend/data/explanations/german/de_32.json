@@ -1,0 +1,13 @@
+[
+  {
+    "term": "Places in the city and giving directions الأماكن في المدينة ووصف الطريق",
+    "questions": [
+      "الأماكن في المدينة بالألماني in der Stadt",
+      "das Krankenhaus die Apotheke die Haltestelle",
+      "إزاي أوصف الطريق بالألماني",
+      "Du gehst hier nach rechts",
+      "German places in the city directions"
+    ],
+    "answer": "الأماكن: die Apotheke (الصيدلية)، das Geschäft، das Kaufhaus (المول)، die Haltestelle (المحطة)، das Krankenhaus (المستشفى)، der Markt / der Marktplatz، das Schwimmbad، die Schule، die Post، der Park.\nالطريق: Du gehst hier nach rechts (يمين) / nach links (شمال) / geradeaus (على طول). Dann bist du schon da.\nالسؤال: Wo ist die Blumenstraße? Entschuldigen Sie bitte, wo ist die Apotheke?\n\n✍️ In the exam: die Apotheke, das Kaufhaus, die Haltestelle, das Krankenhaus; nach rechts, nach links, geradeaus."
+  }
+]
