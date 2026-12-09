@@ -262,41 +262,41 @@ BOX_LABEL = "rune_rt_box"
 
 
 def _cookie_to_box(st):
-    """بيقرا الكوكي من المتصفح ويحطه في خانة مخفية عشان Streamlit يشوفه.
-    وقت التحقق بنخفي شاشة الدخول ونعرض Loading (ولو مفيش كوكي بتظهر فورًا)."""
+    """شاشة Loading: المتصفح بيقرا الكوكي ويحطه (أو كلمة none) في خانة
+    مخفية، فيعمل Streamlit rerun ويقرا القيمة."""
     import streamlit.components.v1 as components
     st.markdown(
-        "<style id='rune-hide'>"
-        "div[data-testid='stElementContainer']:has(input[aria-label='%s']),"
-        "div[data-testid='stTextInput']:has(input[aria-label='%s'])"
-        "{position:fixed!important;top:-2000px;height:0;overflow:hidden;"
-        "opacity:0;pointer-events:none}"
-        "div[data-testid='stTabs'],div[data-testid='stHeading'],"
-        "div[data-testid='stCaptionContainer']{display:none!important}"
-        "#rune-loading{display:block!important}</style>"
-        "<div id='rune-loading' style='display:none;text-align:center;"
-        "padding:80px 0;font-size:1.2rem;opacity:.8'>Loading…</div>"
-        % (BOX_LABEL, BOX_LABEL),
+        "<div style='text-align:center;padding:90px 0;font-size:1.3rem;"
+        "opacity:.8'>Loading…</div>",
         unsafe_allow_html=True,
     )
-    st.text_input(BOX_LABEL, key="_rt_box", label_visibility="collapsed")
+    st.markdown(
+        "<style>.st-key-rt_box{position:absolute!important;left:-9999px;"
+        "height:0;overflow:hidden}</style>",
+        unsafe_allow_html=True,
+    )
+    st.text_input(BOX_LABEL, key="rt_box", label_visibility="collapsed")
+    if st.button("Continue to sign in", key="rt_skip_btn"):
+        st.session_state["_rt_skip"] = True
+        st.rerun()
     components.html(
         "<script>(function(){var p=window.parent,d;try{d=p.document;}"
-        "catch(e){return;}"
-        "function reveal(){['rune-hide','rune-loading'].forEach(function(i){"
-        "var x=d.getElementById(i);if(x)x.remove();});}"
-        "try{var c=d.cookie.match(/%s=([^;]+)/);if(!c){reveal();return;}var n=0;"
+        "catch(e){return;}try{var c=d.cookie.match(/%s=([^;]+)/);"
+        "var val=c?c[1]:'none';var n=0;"
         "var t=setInterval(function(){n++;"
         "var el=d.querySelector('input[aria-label=\"%s\"]');"
-        "if(!el&&n<40)return;clearInterval(t);if(!el){reveal();return;}"
+        "if(!el&&n<50)return;clearInterval(t);if(!el)return;"
+        "var box=el.closest('[data-testid=\"stElementContainer\"]')||"
+        "el.closest('.element-container')||el.parentElement;"
+        "box.style.cssText='position:absolute;left:-9999px;height:0;"
+        "overflow:hidden;opacity:0';"
         "var set=Object.getOwnPropertyDescriptor("
         "p.HTMLInputElement.prototype,'value').set;"
-        "el.focus();set.call(el,c[1]);"
+        "el.focus();set.call(el,val);"
         "el.dispatchEvent(new p.Event('input',{bubbles:true}));"
         "el.dispatchEvent(new p.KeyboardEvent('keydown',"
         "{key:'Enter',code:'Enter',keyCode:13,bubbles:true}));"
-        "el.blur();},100);}catch(e){reveal();}})();</script>"
-        % (COOKIE, BOX_LABEL),
+        "el.blur();},100);}catch(e){}})();</script>" % (COOKIE, BOX_LABEL),
         height=0,
     )
 
@@ -318,21 +318,24 @@ def require_login(st):
     # بعد تسجيل خروج: امسحي الكوكي ومترجعيش تدخلي أوتوماتيك
     if st.session_state.get("_clear_cookie") and not accounts.user_id:
         _write_cookie(st, None)
-    elif not accounts.user_id:
-        token = _read_cookie(st) or st.session_state.get("_rt_box")
-        if token and not st.session_state.get("_rt_tried"):
-            st.session_state["_rt_tried"] = True
-            if accounts.restore(str(token).strip()):
-                st.session_state["_save_cookie"] = True
-            else:
+    elif not accounts.user_id and not st.session_state.get("_rt_skip"):
+        token = _read_cookie(st) or st.session_state.get("rt_box")
+        if token == "none":
+            st.session_state["_rt_skip"] = True
+        elif token:
+            if not accounts.restore(str(token).strip()):
+                st.session_state["_rt_skip"] = True
                 _write_cookie(st, None)  # توكن قديم/منتهي
-        elif not st.session_state.get("_rt_tried"):
+        else:
             _cookie_to_box(st)
+            st.stop()
 
     if accounts.user_id:
         st.session_state.pop("_clear_cookie", None)
-        if st.session_state.pop("_save_cookie", False):
+        # التوكن بيتجدد، فنحفظ آخر نسخة في المتصفح
+        if st.session_state.get("_cookie_rt") != accounts.refresh_token:
             _write_cookie(st, accounts.refresh_token)
+            st.session_state["_cookie_rt"] = accounts.refresh_token
         return accounts
     st.markdown(
         """
@@ -357,7 +360,6 @@ def require_login(st):
         if submitted:
             ok, message = accounts.sign_in(email, password)
             if ok:
-                st.session_state["_save_cookie"] = True
                 st.rerun()
             st.error(message)
 
@@ -371,7 +373,6 @@ def require_login(st):
         if submitted:
             ok, message = accounts.sign_up(email, password)
             if ok:
-                st.session_state["_save_cookie"] = True
                 st.rerun()
             st.info(message) if "Account created" in message else st.error(message)
 
