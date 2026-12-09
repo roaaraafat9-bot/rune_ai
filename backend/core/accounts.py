@@ -287,7 +287,7 @@ def _cookie_to_box(st):
         "var x=d.getElementById(i);if(x)x.remove();});}"
         "try{var c=d.cookie.match(/%s=([^;]+)/);if(!c){reveal();return;}var n=0;"
         "var t=setInterval(function(){n++;"
-        "var el=d.querySelector('input[aria-label=\\"%s\\"]');"
+        "var el=d.querySelector('input[aria-label=\"%s\"]');"
         "if(!el&&n<40)return;clearInterval(t);if(!el){reveal();return;}"
         "var set=Object.getOwnPropertyDescriptor("
         "p.HTMLInputElement.prototype,'value').set;"
