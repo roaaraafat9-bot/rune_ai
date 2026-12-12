@@ -91,6 +91,9 @@ def new_chat():
 def open_chat(cid):
     st.session_state.chat_id = cid
     st.session_state.subject = st.session_state.store.subject(cid)
+    st.session_state.section = (
+        AI_SECTION if st.session_state.subject == "general" else EDU_SECTION
+    )
 
 
 def delete_chat(cid):
@@ -99,16 +102,30 @@ def delete_chat(cid):
         st.session_state.chat_id = None
 
 
+AI_SECTION = "🤖 RUNE AI"
+EDU_SECTION = "🎓 RUNE EDUCATION"
+
+
+def change_section():
+    st.session_state.pop("quiz", None)
+    st.session_state.chat_id = None
+    if st.session_state.section == AI_SECTION:
+        st.session_state.last_subject = st.session_state.subject
+        st.session_state.subject = "general"
+    else:
+        st.session_state.subject = st.session_state.get("last_subject") or ""
+
+
 def change_subject():
     st.session_state.pop("quiz", None)
     # تغيير المادة يفتح شات جديد للمادة دي
     st.session_state.chat_id = None
 
 if "theme" not in st.session_state:
-    st.session_state.theme = "Dark Mode"
+    st.session_state.theme = "Blue Mode"
 
 if st.session_state.theme not in ["Dark Mode", "Light Mode", "Blue Mode"]:
-    st.session_state.theme = "Dark Mode"
+    st.session_state.theme = "Blue Mode"
 
 # =====================================================
 # 4. THEMES
@@ -278,21 +295,49 @@ with st.sidebar:
             unsafe_allow_html=True
         )
 
-    st.markdown("### 🎓 RUNE EDUCATION")
+    if "section" not in st.session_state:
+        st.session_state.section = (
+            AI_SECTION if st.session_state.subject == "general"
+            else EDU_SECTION
+        )
 
-    # أول اختيار صفحة الدردشة (من غير مادة)
-    subjects = ["general"] + st.session_state.assistant.explainer.menu()
-
-    if st.session_state.subject not in subjects:
-        st.session_state.subject = "general"
-
+    st.markdown("### 🧭 Choose")
     st.radio(
-        "Choose your subject",
-        subjects,
-        key="subject",
-        on_change=change_subject,
-        format_func=lambda s: " ".join(subject_info(s)[:2])
+        "Choose a section",
+        [AI_SECTION, EDU_SECTION],
+        key="section",
+        on_change=change_section,
+        label_visibility="collapsed"
     )
+
+    if st.session_state.section == EDU_SECTION:
+
+        subjects = st.session_state.assistant.explainer.menu()
+
+        if st.session_state.subject not in subjects:
+            st.session_state.subject = subjects[0]
+
+        st.radio(
+            "Choose your subject",
+            subjects,
+            key="subject",
+            on_change=change_subject,
+            format_func=lambda s: " ".join(subject_info(s)[:2])
+        )
+
+        # الكويز تحت المواد على طول
+        if st.button(
+            "🎯 Quiz",
+            key="start_quiz",
+            use_container_width=True
+        ):
+            st.session_state.quiz = {
+                "subject": st.session_state.subject, "setup": True
+            }
+            st.rerun()
+
+    else:
+        st.session_state.subject = "general"
 
     st.markdown(
         '<div class="section-line">✦</div>',
@@ -313,17 +358,6 @@ with st.sidebar:
         """,
         unsafe_allow_html=True
     )
-
-    if st.session_state.subject != "general":
-        if st.button(
-            "🎯 Quiz",
-            key="start_quiz",
-            use_container_width=True
-        ):
-            st.session_state.quiz = {
-                "subject": st.session_state.subject, "setup": True
-            }
-            st.rerun()
 
     if st.button(
         "🗑️ Clear Conversation",
