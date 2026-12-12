@@ -30,6 +30,7 @@ from core.accounts import (
     SupabaseChatStore, MemoryChatStore
 )
 from core import pwa
+from core import notes as notes_page
 from education import quiz as quiz_mode
 from education.explainer import question_words
 
@@ -109,6 +110,7 @@ EDU_SECTION = "🎓 RUNE EDUCATION"
 
 def change_section():
     st.session_state.pop("quiz", None)
+    st.session_state.pop("notes_open", None)
     st.session_state.chat_id = None
     if st.session_state.section == AI_SECTION:
         st.session_state.last_subject = st.session_state.subject
@@ -119,6 +121,7 @@ def change_section():
 
 def change_subject():
     st.session_state.pop("quiz", None)
+    st.session_state.pop("notes_open", None)
     # تغيير المادة يفتح شات جديد للمادة دي
     st.session_state.chat_id = None
 
@@ -344,6 +347,7 @@ with st.sidebar:
             key="start_quiz",
             use_container_width=True
         ):
+            st.session_state.pop("notes_open", None)
             st.session_state.quiz = {
                 "subject": st.session_state.subject, "setup": True
             }
@@ -371,6 +375,15 @@ with st.sidebar:
         """,
         unsafe_allow_html=True
     )
+
+    if st.button(
+        "📝 NOTES",
+        key="open_notes",
+        use_container_width=True
+    ):
+        st.session_state.pop("quiz", None)
+        st.session_state.notes_open = True
+        st.rerun()
 
     if st.button(
         "🗑️ Clear Conversation",
@@ -868,6 +881,18 @@ st.markdown(
 )
 
 # =====================================================
+# 8.4 NOTES (دفتر رسم وكتابة، بيحل مكان الشات لحد ما الطالبة ترجع)
+# =====================================================
+
+if st.session_state.get("notes_open"):
+    st.markdown("### 📝 NOTES")
+    notes_page.render(st, colors)
+    if st.button("⬅️ Back to chat", key="notes_exit"):
+        st.session_state.pop("notes_open", None)
+        st.rerun()
+    st.stop()
+
+# =====================================================
 # 8.5 EXAM (بيحل مكان الشات لحد ما الطالبة تخرج منه)
 # =====================================================
 
@@ -955,7 +980,10 @@ if _quiz is not None:
         st.progress(_quiz["i"] / _count)
         st.caption(_L["question"].format(i=_quiz["i"] + 1, n=_count))
         st.caption(_L[_item["kind"]])
-        _box(_card["questions"][0])
+        _qtext, _hint = quiz_mode.phrase(_card, _item["kind"])
+        _box(_qtext)
+        if _hint and _quiz["current"] is None:
+            st.caption(_hint)
 
         if _quiz["current"] is None:
             if _item["kind"] == quiz_mode.MCQ:
@@ -981,7 +1009,7 @@ if _quiz is not None:
                         _item, _card, _answer, _engine, question_words
                     )
                 _res.update(
-                    question=_card["questions"][0],
+                    question=_qtext,
                     yours=_shown,
                     model=(
                         _item["options"][_item["correct"]]

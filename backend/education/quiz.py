@@ -99,18 +99,24 @@ def _is_text(card):
 _MARKS = re.compile(r"^[\s•\-\*•✍️💡📌👉←]+")
 
 
-def short_answer(card):
-    """أول سطر مفيد من الإجابة كاختيار (أو None لو مفيش)."""
+def short_answer(card, lines=2, limit=230):
+    """أول سطرين مفيدين من الإجابة (اختيار كامل ومفهوم) أو None لو مفيش."""
+    found = []
     for line in card["answer"].split("\n"):
         line = _MARKS.sub("", line).strip()
         if line.lower().startswith("in the exam"):
             continue
-        if 12 <= len(line):
-            if len(line) > 140:
-                cut = max(line.rfind("،", 0, 140), line.rfind(".", 0, 140))
-                line = line[:cut if cut > 40 else 140].rstrip() + "…"
-            return line
-    return None
+        if len(line) >= 12:
+            found.append(line)
+        if len(found) >= lines:
+            break
+    if not found:
+        return None
+    text = " ".join(found)
+    if len(text) > limit:
+        cut = max(text.rfind("،", 0, limit), text.rfind(".", 0, limit))
+        text = text[:cut if cut > 60 else limit].rstrip() + "…"
+    return text
 
 
 def pools(cards, subject):
@@ -145,6 +151,90 @@ def max_size(cards, subject, kinds=None):
     for kind in kinds:
         ids.update(pool[kind])
     return min(MAX_SIZE, len(ids))
+
+
+# ---------- صياغة السؤال ----------
+
+ASKERS = (
+    "ما", "ماذا", "لماذا", "كيف", "هل", "متى", "من", "أين", "اين", "ازاي",
+    "يعني", "ايه", "إيه", "اشرح", "اشرحي", "اكتب", "اكتبي", "علل", "علّل",
+    "قارن", "اذكر", "اذكري", "عرف", "عرّف", "حلل", "حلّل", "ناقش", "وضح",
+    "وضّح", "استخرج", "رتب", "اعرب", "أعرب", "فسر", "فسّر", "بين", "بيّن",
+    "اختر", "صف", "لخص", "ما هي", "ما هو", "what", "how", "why", "when",
+    "who", "where", "which", "is", "are", "do", "does", "explain", "write",
+    "translate", "describe", "compare", "give", "conjugate",
+)
+
+TEMPLATES = {
+    False: {
+        MCQ: "اختاري الإجابة الصحيحة عن: {q}",
+        ESSAY: "اشرحي بالتفصيل: {q}",
+        TEXTS: "في ضوء دراستك للنص، اشرحي: {q}",
+        WRITING: "اكتبي بأسلوبك: {q}",
+    },
+    True: {
+        MCQ: "Choose the correct statement about: {q}",
+        ESSAY: "Explain in detail: {q}",
+        TEXTS: "Explain: {q}",
+        WRITING: "Write about: {q}",
+    },
+}
+
+HINTS = {
+    False: {
+        ESSAY: "اكتبي إجابة كاملة من جملتين أو تلاتة على الأقل، وفيها الأفكار الأساسية.",
+        TEXTS: "اكتبي إجابة كاملة ومترابطة، واستشهدي بفكرة من النص لو تقدري.",
+        WRITING: "اكتبي موضوعًا مترابطًا: مقدمة وعرض وخاتمة.",
+        MCQ: "",
+    },
+    True: {
+        ESSAY: "Write a complete answer (at least 2-3 sentences).",
+        TEXTS: "Write a complete, connected answer.",
+        WRITING: "Write a connected paragraph with an opening and a closing.",
+        MCQ: "",
+    },
+}
+
+
+def _looks_like_question(text):
+    words = text.replace("؟", " ؟").replace("?", " ?").split()
+    if not words:
+        return False
+    return (
+        "؟" in text or "?" in text
+        or words[0].lower() in ASKERS
+        or " ".join(words[:2]).lower() in ASKERS
+    )
+
+
+def best_question(card):
+    """أوضح صيغة سؤال في الكارت (سؤال كامل بدل كلمتين مفتاحيتين)."""
+    def score(q):
+        n = len(q.split())
+        value = 0
+        if _looks_like_question(q):
+            value += 10
+        if 4 <= n <= 22:
+            value += 5
+        value += min(n, 12) / 10
+        return value
+    return max(card["questions"], key=score)
+
+
+def phrase(card, kind):
+    """(نص السؤال كامل وواضح، تلميح عن شكل الإجابة المطلوبة)."""
+    en = card["subject"] in LANGUAGE_SUBJECTS
+    q = best_question(card).strip()
+    if _looks_like_question(q):
+        if not en and q[-1] not in "؟?." and not any(
+            q.startswith(w) for w in ("اشرح", "اكتب", "علل", "قارن", "اذكر", "عرف", "حلل", "ناقش", "وضح", "استخرج", "رتب", "اعرب", "فسر", "بين", "صف", "لخص")
+        ):
+            q += "؟"
+        if kind == MCQ:
+            q = ("Choose the correct answer: " if en else "اختاري الإجابة الصحيحة: ") + q
+    else:
+        q = TEMPLATES[en][kind].format(q=q)
+    return q, HINTS[en][kind]
 
 
 # ---------- بناء الامتحان ----------
@@ -279,7 +369,7 @@ def grade(item, card, answer, engine, words):
     text = str(answer or "").strip()
     if not text:
         return {"score": 0.0, "note": "", "by": "empty"}
-    question = card["questions"][0]
+    question = best_question(card)
     if engine is not None:
         got = ai_grade(engine, card["subject"], question, text, card["answer"])
         if got is not None:
