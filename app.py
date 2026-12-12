@@ -320,10 +320,9 @@ with st.sidebar:
             key="start_quiz",
             use_container_width=True
         ):
-            st.session_state.quiz = quiz_mode.start(
-                st.session_state.assistant.explainer.cards,
-                st.session_state.subject
-            )
+            st.session_state.quiz = {
+                "subject": st.session_state.subject, "setup": True
+            }
             st.rerun()
 
     if st.button(
@@ -830,7 +829,15 @@ _quiz = st.session_state.get("quiz")
 if _quiz is not None:
 
     _cards = st.session_state.assistant.explainer.cards
-    _total = len(_quiz["deck"])
+    _total = len(_quiz.get("deck", []))
+    _seen = st.session_state.setdefault("quiz_seen", {}).setdefault(
+        _quiz["subject"], set()
+    )
+
+    def _begin(size):
+        st.session_state.quiz = quiz_mode.start(
+            _cards, _quiz["subject"], size, _seen
+        )
 
     def _box(text):
         st.markdown(
@@ -842,13 +849,29 @@ if _quiz is not None:
 
     st.markdown("### 🎯 Quiz — " + " ".join(subject_info(_quiz["subject"])[:2]))
 
-    if _total == 0:
+    if _quiz.get("setup"):
+        _most = quiz_mode.max_size(_cards, _quiz["subject"])
+        if _most < 1:
+            st.info("مفيش أسئلة في المادة دي لسه.")
+        else:
+            if _most > quiz_mode.MIN_SIZE:
+                _size = st.slider(
+                    "كام سؤال عايزة في الامتحان؟",
+                    quiz_mode.MIN_SIZE, _most, min(10, _most),
+                    key="quiz_size"
+                )
+            else:
+                _size = _most
+            if st.button("▶️ Start", key="quiz_start"):
+                _begin(_size)
+                st.rerun()
+    elif _total == 0:
         st.info("مفيش أسئلة في المادة دي لسه.")
     elif quiz_mode.finished(_quiz):
         st.success(f"النتيجة: {_quiz['score']} من {_total}")
         st.write(quiz_mode.verdict(_quiz["score"], _total))
         if st.button("🔁 Try again", key="quiz_again"):
-            st.session_state.quiz = quiz_mode.start(_cards, _quiz["subject"])
+            _begin(_quiz["size"])
             st.rerun()
     else:
         _card = _cards[_quiz["deck"][_quiz["i"]]]
