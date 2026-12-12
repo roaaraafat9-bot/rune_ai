@@ -27,7 +27,12 @@ canvas{display:block;width:100%;height:auto;touch-action:none}
 #ink,#tmp{position:relative}
 #tmp{position:absolute;left:0;top:0;pointer-events:none}
 #txt{position:absolute;display:none;min-width:120px;resize:none;overflow:hidden;line-height:1.25;border:1px dashed __ACCENT__;background:transparent;outline:none;font-family:inherit;padding:2px;z-index:5}
-small{opacity:.7}
+#pick{position:absolute;z-index:20;background:__SURFACE__;border:1px solid __BORDER__;border-radius:12px;padding:10px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+#pick .row{display:flex;gap:8px;align-items:center;margin-top:8px}
+#svpad{display:block;width:220px;height:160px;border-radius:8px;cursor:crosshair;touch-action:none}
+#hprev{width:30px;height:30px;border-radius:50%;border:1px solid #888}
+#hex{font:inherit;color:__TEXT__;background:__BG__;border:1px solid __BORDER__;border-radius:8px;padding:6px}
+input[type=range]#hue{margin-top:8px;accent-color:__ACCENT__}
 </style></head><body>
 <div id="bar">
  <div class="grp" id="tools">
@@ -41,7 +46,7 @@ small{opacity:.7}
  </div>
  <div class="grp" id="colors"></div>
  <div class="grp">
-  <input type="color" id="cp" value="#1f6feb" title="Custom color">
+  <button id="cbtn" title="All colors"><span id="cprev" style="display:inline-block;width:18px;height:18px;border-radius:50%;vertical-align:middle;border:1px solid #888;background:#1f6feb"></span> 🎨</button>
   <input type="range" id="size" min="1" max="40" value="4" title="Size">
   <span id="sv">4</span>
  </div>
@@ -67,6 +72,11 @@ small{opacity:.7}
   <button id="add" title="New page">➕</button>
   <button id="del" title="Delete page">✖</button>
  </div>
+</div>
+<div id="pick" style="display:none">
+ <canvas id="svpad" width="220" height="160"></canvas>
+ <input type="range" id="hue" min="0" max="360" value="215" style="width:220px">
+ <div class="row"><span id="hprev"></span><input id="hex" value="#1f6feb" maxlength="7" size="8"><button id="pok">OK</button></div>
 </div>
 <div id="wrap">
  <canvas id="paper" width="1400" height="900"></canvas>
@@ -204,12 +214,65 @@ COLORS.forEach(function(c){
   b.style.borderColor=(c==="#ffffff")?"#999":"transparent"; b.dataset.c=c;
   b.onclick=function(){setColor(c)}; cbox.appendChild(b);
 });
-function setColor(c){
-  st.color=c; document.getElementById("cp").value=c;
+function setColor(c,fromPicker){
+  st.color=c; if(!fromPicker&&typeof syncPicker==='function')syncPicker(c);
+  var pv=document.getElementById("cprev"); if(pv)pv.style.background=c;
   [].forEach.call(cbox.children,function(b){b.classList.toggle("on",b.dataset.c===c)});
   if(st.tool==="eraser")setTool("pen");
 }
-document.getElementById("cp").oninput=function(){setColor(this.value)};
+var H0=215,S0=.85,V0=.92,svc=document.getElementById("svpad"),svx=svc.getContext("2d"),box=document.getElementById("pick");
+function hsv2hex(h,s,v){
+  var c=v*s,x=c*(1-Math.abs((h/60)%2-1)),m=v-c,r=0,g=0,b=0;
+  if(h<60){r=c;g=x}else if(h<120){r=x;g=c}else if(h<180){g=c;b=x}else if(h<240){g=x;b=c}else if(h<300){r=x;b=c}else{r=c;b=x}
+  function t(n){var k=Math.round((n+m)*255).toString(16);return k.length<2?"0"+k:k}
+  return "#"+t(r)+t(g)+t(b);
+}
+function hex2hsv(hx){
+  var r=parseInt(hx.substr(1,2),16)/255,g=parseInt(hx.substr(3,2),16)/255,b=parseInt(hx.substr(5,2),16)/255;
+  var mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn,h=0;
+  if(d){ if(mx===r)h=((g-b)/d)%6; else if(mx===g)h=(b-r)/d+2; else h=(r-g)/d+4; h*=60; if(h<0)h+=360; }
+  return [h,mx?d/mx:0,mx];
+}
+function drawSV(){
+  svx.fillStyle=hsv2hex(H0,1,1);svx.fillRect(0,0,220,160);
+  var gw=svx.createLinearGradient(0,0,220,0);gw.addColorStop(0,"#fff");gw.addColorStop(1,"rgba(255,255,255,0)");
+  svx.fillStyle=gw;svx.fillRect(0,0,220,160);
+  var gb=svx.createLinearGradient(0,0,0,160);gb.addColorStop(0,"rgba(0,0,0,0)");gb.addColorStop(1,"#000");
+  svx.fillStyle=gb;svx.fillRect(0,0,220,160);
+  svx.beginPath();svx.arc(S0*220,(1-V0)*160,7,0,6.3);svx.lineWidth=2;svx.strokeStyle="#fff";svx.stroke();
+  svx.beginPath();svx.arc(S0*220,(1-V0)*160,8,0,6.3);svx.lineWidth=1;svx.strokeStyle="#000";svx.stroke();
+}
+function applyPick(){
+  var hx=hsv2hex(H0,S0,V0); document.getElementById("hex").value=hx;
+  document.getElementById("hprev").style.background=hx; drawSV(); setColor(hx,true);
+}
+function syncPicker(c){
+  if(!/^#[0-9a-f]{6}$/i.test(c))return; var a=hex2hsv(c);
+  if(a[1]>0)H0=a[0]; S0=a[1];V0=a[2];
+  document.getElementById("hue").value=Math.round(H0);
+  document.getElementById("hex").value=c; document.getElementById("hprev").style.background=c;
+  document.getElementById("cprev").style.background=c; drawSV();
+}
+function svPos(e){
+  var r=svc.getBoundingClientRect();
+  S0=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)); V0=1-Math.min(1,Math.max(0,(e.clientY-r.top)/r.height)); applyPick();
+}
+var svDrag=false;
+svc.addEventListener("pointerdown",function(e){e.preventDefault();svDrag=true;try{svc.setPointerCapture(e.pointerId)}catch(x){}svPos(e)});
+svc.addEventListener("pointermove",function(e){if(svDrag)svPos(e)});
+svc.addEventListener("pointerup",function(){svDrag=false});
+document.getElementById("hue").oninput=function(){H0=+this.value;applyPick()};
+document.getElementById("hex").onchange=function(){
+  var v=this.value.trim(); if(v[0]!=="#")v="#"+v;
+  if(/^#[0-9a-f]{6}$/i.test(v)){syncPicker(v.toLowerCase());setColor(v.toLowerCase(),true)}
+};
+document.getElementById("cbtn").onclick=function(){
+  if(box.style.display==="block"){box.style.display="none";return}
+  var r=this.getBoundingClientRect(); box.style.display="block";
+  box.style.top=(r.bottom+window.scrollY+4)+"px"; box.style.left=Math.max(4,Math.min(r.left+window.scrollX,window.innerWidth-250))+"px";
+  syncPicker(st.color);
+};
+document.getElementById("pok").onclick=function(){box.style.display="none"};
 var size=document.getElementById("size");
 size.oninput=function(){st.size=+this.value;document.getElementById("sv").textContent=this.value;persist()};
 document.getElementById("bg").onchange=function(){st.pages[st.page].bg=this.value;drawPaper();persist()};
