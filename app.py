@@ -25,7 +25,11 @@ from education.media import (
 from core.mistral_engine import AIError
 from education.explainer import subject_info
 from core.chat_store import ChatStore
-from core.accounts import auth_enabled, require_login, log_out, SupabaseChatStore
+from core.accounts import (
+    auth_enabled, get_accounts, sidebar_login, log_out,
+    SupabaseChatStore, MemoryChatStore
+)
+from core import pwa
 
 # =====================================================
 # 2. PAGE CONFIGURATION
@@ -33,16 +37,18 @@ from core.accounts import auth_enabled, require_login, log_out, SupabaseChatStor
 
 st.set_page_config(
     page_title="RUNE AI",
-    page_icon="🤖",
+    page_icon=pwa.page_icon(LOGO_PATH),
     layout="wide",
     initial_sidebar_state="auto"
 )
 
 # =====================================================
-# 2.5 LOGIN (كل مستخدم يشوف شاتاته بس)
+# 2.5 LOGIN (اختياري: الزائر بيستخدم الموقع عادي وشاتاته ليه بس)
 # =====================================================
 
-ACCOUNTS = require_login(st) if auth_enabled() else None
+pwa.inject_icons(st, LOGO_PATH)  # أيقونة الشاشة الرئيسية على الموبايل
+
+ACCOUNTS = get_accounts(st) if auth_enabled() else None
 
 # =====================================================
 # 3. SESSION STATE
@@ -52,12 +58,20 @@ if "assistant" not in st.session_state:
     st.session_state.assistant = EducationAssistant()
 
 # تاريخ الشاتات محفوظ في ملف جنب app.py (فاضل بعد إعادة التشغيل)
-if "store" not in st.session_state:
-    if ACCOUNTS is not None:
+_store = st.session_state.get("store")
+if ACCOUNTS is not None:
+    # داخل بحساب: الشاتات من حسابه (لو كان زائر قبل كده بنبدّل)
+    if not isinstance(_store, SupabaseChatStore):
         st.session_state.store = SupabaseChatStore(
             ACCOUNTS, Path(__file__).parent / "chat_history"
         )
+        st.session_state.chat_id = None
+elif _store is None:
+    if auth_enabled():
+        # زائر على السايت: شاتات في الذاكرة لجلسته بس (محدش غيره يشوفها)
+        st.session_state.store = MemoryChatStore()
     else:
+        # تشغيل على جهازك: حفظ في ملف محلي
         st.session_state.store = ChatStore(Path(__file__).parent / "chat_history")
 
 # الشات المفتوح دلوقتي (None = شات جديد لسه فاضي)
@@ -161,12 +175,6 @@ blue_bg_base64 = load_image(BLUE_BG_PATH)
 # =====================================================
 
 with st.sidebar:
-    if ACCOUNTS is not None:
-        st.caption("👤 " + str(ACCOUNTS.email))
-        if st.button("Sign out", key="sign_out"):
-            log_out(st, ACCOUNTS)
-            st.rerun()
-
     if logo_base64:
         st.markdown(
             f"""
@@ -315,6 +323,23 @@ with st.sidebar:
         st.session_state.chat_id = None
         st.session_state.assistant.clear_history()
         st.rerun()
+
+    # الحساب (اختياري) في آخر الـ sidebar تحت المواد
+    if ACCOUNTS is not None:
+        st.markdown(
+            '<div class="section-line">✦</div>',
+            unsafe_allow_html=True
+        )
+        st.caption("👤 " + str(ACCOUNTS.email))
+        if st.button("Sign out", key="sign_out", use_container_width=True):
+            log_out(st, ACCOUNTS)
+            st.rerun()
+    elif auth_enabled():
+        st.markdown(
+            '<div class="section-line">✦</div>',
+            unsafe_allow_html=True
+        )
+        sidebar_login(st, st.session_state.accounts)
 
 # =====================================================
 # 7. CUSTOM CSS

@@ -231,6 +231,21 @@ class SupabaseChatStore(ChatStore):
             self._remove_remote(cid)
 
 
+class MemoryChatStore(ChatStore):
+    """شاتات الزائر (من غير حساب): في ذاكرة الجلسة بس، ومحدش غيره يشوفها.
+    بتختفي لما يقفل الصفحة. المرفقات في فولدر مؤقت خاص بالجلسة."""
+
+    def __init__(self):
+        import tempfile
+        super().__init__(tempfile.mkdtemp(prefix="rune_guest_"))
+
+    def _load(self):
+        return {}
+
+    def _save(self):
+        pass
+
+
 COOKIE = "rune_rt"
 COOKIE_DAYS = 30
 
@@ -261,24 +276,16 @@ def _write_cookie(st, value):
 BOX_LABEL = "rune_rt_box"
 
 
-def _cookie_to_box(st):
-    """شاشة Loading: المتصفح بيقرا الكوكي ويحطه (أو كلمة none) في خانة
-    مخفية، فيعمل Streamlit rerun ويقرا القيمة."""
+def _cookie_probe(st):
+    """من غير ما نوقف الصفحة: المتصفح بيقرا الكوكي ويحطه (أو none) في خانة
+    مخفية، فيعمل Streamlit rerun ونقرا القيمة."""
     import streamlit.components.v1 as components
-    st.markdown(
-        "<div style='text-align:center;padding:90px 0;font-size:1.3rem;"
-        "opacity:.8'>Loading…</div>",
-        unsafe_allow_html=True,
-    )
     st.markdown(
         "<style>.st-key-rt_box{position:absolute!important;left:-9999px;"
         "height:0;overflow:hidden}</style>",
         unsafe_allow_html=True,
     )
     st.text_input(BOX_LABEL, key="rt_box", label_visibility="collapsed")
-    if st.button("Continue to sign in", key="rt_skip_btn"):
-        st.session_state["_rt_skip"] = True
-        st.rerun()
     components.html(
         "<script>(function(){var p=window.parent,d;try{d=p.document;}"
         "catch(e){return;}try{var c=d.cookie.match(/%s=([^;]+)/);"
@@ -309,71 +316,75 @@ def log_out(st, accounts):
     st.session_state["_clear_cookie"] = True
 
 
-def require_login(st):
-    """بيعرض شاشة الدخول ويوقف الصفحة لحد ما المستخدم يسجل. بيرجع Accounts."""
+def get_accounts(st):
+    """الدخول اختياري: بيرجّع Accounts لو المستخدم داخل (أو عنده كوكي صالح)،
+    وإلا بيرجّع None ويكمل كزائر من غير ما يوقف الصفحة."""
     if "accounts" not in st.session_state:
         st.session_state.accounts = Accounts()
     accounts = st.session_state.accounts
 
-    # بعد تسجيل خروج: امسحي الكوكي ومترجعيش تدخلي أوتوماتيك
-    if st.session_state.get("_clear_cookie") and not accounts.user_id:
-        _write_cookie(st, None)
-    elif not accounts.user_id and not st.session_state.get("_rt_skip"):
-        token = _read_cookie(st) or st.session_state.get("rt_box")
-        if token == "none":
-            st.session_state["_rt_skip"] = True
-        elif token:
-            if not accounts.restore(str(token).strip()):
+    if not accounts.user_id:
+        if st.session_state.get("_clear_cookie"):
+            # بعد تسجيل خروج: امسحي الكوكي مرة واحدة ومترجعيش تدخلي أوتوماتيك
+            if not st.session_state.get("_cookie_cleared"):
+                _write_cookie(st, None)
+                st.session_state["_cookie_cleared"] = True
+        elif not st.session_state.get("_rt_skip"):
+            token = _read_cookie(st) or st.session_state.get("rt_box")
+            if token == "none":
                 st.session_state["_rt_skip"] = True
-                _write_cookie(st, None)  # توكن قديم/منتهي
-        else:
-            _cookie_to_box(st)
-            st.stop()
+            elif token:
+                if not accounts.restore(str(token).strip()):
+                    st.session_state["_rt_skip"] = True
+                    _write_cookie(st, None)  # توكن قديم/منتهي
+            else:
+                _cookie_probe(st)
 
     if accounts.user_id:
         st.session_state.pop("_clear_cookie", None)
+        st.session_state.pop("_cookie_cleared", None)
         # التوكن بيتجدد، فنحفظ آخر نسخة في المتصفح
         if st.session_state.get("_cookie_rt") != accounts.refresh_token:
             _write_cookie(st, accounts.refresh_token)
             st.session_state["_cookie_rt"] = accounts.refresh_token
         return accounts
-    st.markdown(
-        """
-        <style>
-        .stApp { background: #07142b; }
-        .stApp, .stApp label, .stApp p, .stApp h1, .stApp h2, .stApp h3,
-        .stApp span, .stApp div { color: #e8f1ff; }
-        </style>
-        """,
-        unsafe_allow_html=True
-    )
-    st.markdown("## ✦ RUNE AI")
-    st.caption("Sign in to keep your chats private.")
+    return None
 
-    sign_in_tab, sign_up_tab = st.tabs(["Sign in", "Create account"])
 
-    with sign_in_tab:
-        with st.form("sign_in_form"):
-            email = st.text_input("Email", key="si_email")
-            password = st.text_input("Password", type="password", key="si_pw")
-            submitted = st.form_submit_button("Sign in")
-        if submitted:
-            ok, message = accounts.sign_in(email, password)
-            if ok:
-                st.rerun()
-            st.error(message)
+def sidebar_login(st, accounts):
+    """مربع تسجيل الدخول الاختياري (بيتحط في الـ sidebar)."""
+    with st.expander("👤 Account (optional)"):
+        st.caption(
+            "You are using RUNE AI as a guest. Your chats are private to this "
+            "page and disappear when you close it. Sign in to keep them saved."
+        )
+        sign_in_tab, sign_up_tab = st.tabs(["Sign in", "Create account"])
 
-    with sign_up_tab:
-        with st.form("sign_up_form"):
-            email = st.text_input("Email", key="su_email")
-            password = st.text_input(
-                "Password (6+ characters)", type="password", key="su_pw"
-            )
-            submitted = st.form_submit_button("Create account")
-        if submitted:
-            ok, message = accounts.sign_up(email, password)
-            if ok:
-                st.rerun()
-            st.info(message) if "Account created" in message else st.error(message)
+        with sign_in_tab:
+            with st.form("sb_sign_in_form"):
+                email = st.text_input("Email", key="sb_si_email")
+                password = st.text_input(
+                    "Password", type="password", key="sb_si_pw"
+                )
+                submitted = st.form_submit_button("Sign in")
+            if submitted:
+                ok, message = accounts.sign_in(email, password)
+                if ok:
+                    st.rerun()
+                st.error(message)
 
-    st.stop()
+        with sign_up_tab:
+            with st.form("sb_sign_up_form"):
+                email = st.text_input("Email", key="sb_su_email")
+                password = st.text_input(
+                    "Password (6+ characters)", type="password", key="sb_su_pw"
+                )
+                submitted = st.form_submit_button("Create account")
+            if submitted:
+                ok, message = accounts.sign_up(email, password)
+                if ok:
+                    st.rerun()
+                if "Account created" in message:
+                    st.info(message)
+                else:
+                    st.error(message)
