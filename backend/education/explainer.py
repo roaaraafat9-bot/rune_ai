@@ -114,6 +114,7 @@ class Explainer:
     def __init__(self, folder=EXPLANATIONS_DIR):
         self.entries = []
         cards = []
+        self.cards = cards
         folder = Path(folder)
 
         for path in sorted(folder.rglob("*.json")):

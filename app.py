@@ -30,6 +30,7 @@ from core.accounts import (
     SupabaseChatStore, MemoryChatStore
 )
 from core import pwa
+from education import quiz as quiz_mode
 
 # =====================================================
 # 2. PAGE CONFIGURATION
@@ -99,6 +100,7 @@ def delete_chat(cid):
 
 
 def change_subject():
+    st.session_state.pop("quiz", None)
     # تغيير المادة يفتح شات جديد للمادة دي
     st.session_state.chat_id = None
 
@@ -311,6 +313,18 @@ with st.sidebar:
         """,
         unsafe_allow_html=True
     )
+
+    if st.session_state.subject != "general":
+        if st.button(
+            "🎯 Quiz",
+            key="start_quiz",
+            use_container_width=True
+        ):
+            st.session_state.quiz = quiz_mode.start(
+                st.session_state.assistant.explainer.cards,
+                st.session_state.subject
+            )
+            st.rerun()
 
     if st.button(
         "🗑️ Clear Conversation",
@@ -806,6 +820,61 @@ st.markdown(
     """,
     unsafe_allow_html=True
 )
+
+# =====================================================
+# 8.5 QUIZ (بيحل مكان الشات لحد ما الطالبة تخرج منه)
+# =====================================================
+
+_quiz = st.session_state.get("quiz")
+
+if _quiz is not None:
+
+    _cards = st.session_state.assistant.explainer.cards
+    _total = len(_quiz["deck"])
+
+    def _box(text):
+        st.markdown(
+            '<div class="chat-bubble ai-bubble">'
+            + html.escape(text).replace("\n", "<br>")
+            + "</div>",
+            unsafe_allow_html=True
+        )
+
+    st.markdown("### 🎯 Quiz — " + " ".join(subject_info(_quiz["subject"])[:2]))
+
+    if _total == 0:
+        st.info("مفيش أسئلة في المادة دي لسه.")
+    elif quiz_mode.finished(_quiz):
+        st.success(f"النتيجة: {_quiz['score']} من {_total}")
+        st.write(quiz_mode.verdict(_quiz["score"], _total))
+        if st.button("🔁 Try again", key="quiz_again"):
+            st.session_state.quiz = quiz_mode.start(_cards, _quiz["subject"])
+            st.rerun()
+    else:
+        _card = _cards[_quiz["deck"][_quiz["i"]]]
+        st.progress(_quiz["i"] / _total)
+        st.caption(f"Question {_quiz['i'] + 1} of {_total}")
+        _box(quiz_mode.question_of(_card))
+        if not _quiz["shown"]:
+            if st.button("👀 Show answer", key="quiz_show"):
+                _quiz["shown"] = True
+                st.rerun()
+        else:
+            _box(quiz_mode.answer_of(_card))
+            st.caption("عرفتي الإجابة؟")
+            _yes, _no = st.columns(2)
+            if _yes.button("✅ I knew it", key="quiz_yes"):
+                quiz_mode.mark(_quiz, True)
+                st.rerun()
+            if _no.button("❌ Not yet", key="quiz_no"):
+                quiz_mode.mark(_quiz, False)
+                st.rerun()
+
+    if st.button("⬅️ Back to chat", key="quiz_exit"):
+        st.session_state.pop("quiz", None)
+        st.rerun()
+
+    st.stop()
 
 # =====================================================
 # 9. CHAT DISPLAY
