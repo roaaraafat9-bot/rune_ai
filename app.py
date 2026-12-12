@@ -31,6 +31,7 @@ from core.accounts import (
 )
 from core import pwa
 from education import quiz as quiz_mode
+from education.explainer import question_words
 
 # =====================================================
 # 2. PAGE CONFIGURATION
@@ -867,7 +868,7 @@ st.markdown(
 )
 
 # =====================================================
-# 8.5 QUIZ (بيحل مكان الشات لحد ما الطالبة تخرج منه)
+# 8.5 EXAM (بيحل مكان الشات لحد ما الطالبة تخرج منه)
 # =====================================================
 
 _quiz = st.session_state.get("quiz")
@@ -875,71 +876,145 @@ _quiz = st.session_state.get("quiz")
 if _quiz is not None:
 
     _cards = st.session_state.assistant.explainer.cards
-    _total = len(_quiz.get("deck", []))
+    _subject = _quiz["subject"]
+    _L = quiz_mode.labels(_subject)
+    _tutor = st.session_state.assistant.tutor
+    _engine = _tutor.engine if _tutor is not None else None
     _seen = st.session_state.setdefault("quiz_seen", {}).setdefault(
-        _quiz["subject"], set()
+        _subject, set()
     )
-
-    def _begin(size):
-        st.session_state.quiz = quiz_mode.start(
-            _cards, _quiz["subject"], size, _seen
-        )
 
     def _box(text):
         st.markdown(
             '<div class="chat-bubble ai-bubble">'
-            + html.escape(text).replace("\n", "<br>")
+            + html.escape(str(text)).replace("\n", "<br>")
             + "</div>",
             unsafe_allow_html=True
         )
 
-    st.markdown("### 🎯 Quiz — " + " ".join(subject_info(_quiz["subject"])[:2]))
+    def _begin(size, kinds):
+        new = quiz_mode.start(_cards, _subject, size, kinds, _seen)
+        new["uid"] = st.session_state.get("quiz_uid", 0) + 1
+        st.session_state.quiz_uid = new["uid"]
+        st.session_state.quiz = new
+
+    st.markdown(
+        "### 🎯 " + _L["title"] + " — "
+        + " ".join(subject_info(_subject)[:2])
+    )
 
     if _quiz.get("setup"):
-        _most = quiz_mode.max_size(_cards, _quiz["subject"])
-        if _most < 1:
-            st.info("مفيش أسئلة في المادة دي لسه.")
+        _kinds_all = quiz_mode.available_kinds(_cards, _subject)
+        if not _kinds_all:
+            st.info(_L["empty"])
         else:
+            _kinds = st.multiselect(
+                _L["types"],
+                _kinds_all,
+                default=_kinds_all,
+                format_func=lambda k: _L[k],
+                key="quiz_kinds"
+            ) or _kinds_all
+            _most = quiz_mode.max_size(_cards, _subject, _kinds)
             if _most > quiz_mode.MIN_SIZE:
                 _size = st.slider(
-                    "كام سؤال عايزة في الامتحان؟",
-                    quiz_mode.MIN_SIZE, _most, min(10, _most),
-                    key="quiz_size"
+                    _L["count"], quiz_mode.MIN_SIZE, _most,
+                    min(10, _most), key="quiz_size"
                 )
             else:
                 _size = _most
-            if st.button("▶️ Start", key="quiz_start"):
-                _begin(_size)
-                st.rerun()
-    elif _total == 0:
-        st.info("مفيش أسئلة في المادة دي لسه.")
-    elif quiz_mode.finished(_quiz):
-        st.success(f"النتيجة: {_quiz['score']} من {_total}")
-        st.write(quiz_mode.verdict(_quiz["score"], _total))
-        if st.button("🔁 Try again", key="quiz_again"):
-            _begin(_quiz["size"])
-            st.rerun()
-    else:
-        _card = _cards[_quiz["deck"][_quiz["i"]]]
-        st.progress(_quiz["i"] / _total)
-        st.caption(f"Question {_quiz['i'] + 1} of {_total}")
-        _box(quiz_mode.question_of(_card))
-        if not _quiz["shown"]:
-            if st.button("👀 Show answer", key="quiz_show"):
-                _quiz["shown"] = True
-                st.rerun()
-        else:
-            _box(quiz_mode.answer_of(_card))
-            st.caption("عرفتي الإجابة؟")
-            _yes, _no = st.columns(2)
-            if _yes.button("✅ I knew it", key="quiz_yes"):
-                quiz_mode.mark(_quiz, True)
-                st.rerun()
-            if _no.button("❌ Not yet", key="quiz_no"):
-                quiz_mode.mark(_quiz, False)
+            if st.button(_L["start"], key="quiz_start"):
+                _begin(_size, _kinds)
                 st.rerun()
 
-    if st.button("⬅️ Back to chat", key="quiz_exit"):
+    elif not _quiz["items"]:
+        st.info(_L["empty"])
+
+    elif quiz_mode.finished(_quiz):
+        _count = len(_quiz["items"])
+        _score = quiz_mode.total(_quiz)
+        st.success(f"{_L['score']}: {_score} {_L['of']} {_count}")
+        st.write(quiz_mode.verdict(_score, _count, _subject))
+        with st.expander(_L["review"]):
+            for _n, _r in enumerate(_quiz["results"], 1):
+                _box(
+                    f"{_n}. {_r['question']}\n\n"
+                    f"{_L['yours']}: {_r['yours'] or '—'}\n"
+                    f"{_L['model']}: {_r['model']}\n"
+                    f"{_L['grade']}: {round(_r['score'] * 10, 1)} / 10"
+                )
+        if st.button(_L["again"], key="quiz_again"):
+            _begin(_quiz["size"], _quiz["kinds"])
+            st.rerun()
+
+    else:
+        _count = len(_quiz["items"])
+        _item = _quiz["items"][_quiz["i"]]
+        _card = _cards[_item["card"]]
+        _uid = f"{_quiz['uid']}_{_quiz['i']}"
+        st.progress(_quiz["i"] / _count)
+        st.caption(_L["question"].format(i=_quiz["i"] + 1, n=_count))
+        st.caption(_L[_item["kind"]])
+        _box(_card["questions"][0])
+
+        if _quiz["current"] is None:
+            if _item["kind"] == quiz_mode.MCQ:
+                _pick = st.radio(
+                    _L["choose"],
+                    list(range(len(_item["options"]))),
+                    index=None,
+                    format_func=lambda k: _item["options"][k],
+                    key=f"quiz_pick_{_uid}"
+                )
+                _answer = _pick
+                _shown = (
+                    _item["options"][_pick] if _pick is not None else ""
+                )
+            else:
+                _answer = st.text_area(
+                    _L["write"], key=f"quiz_text_{_uid}", height=160
+                )
+                _shown = _answer
+            if st.button(_L["submit"], key="quiz_submit"):
+                with st.spinner("..."):
+                    _res = quiz_mode.grade(
+                        _item, _card, _answer, _engine, question_words
+                    )
+                _res.update(
+                    question=_card["questions"][0],
+                    yours=_shown,
+                    model=(
+                        _item["options"][_item["correct"]]
+                        if _item["kind"] == quiz_mode.MCQ
+                        else _card["answer"]
+                    )
+                )
+                _quiz["current"] = _res
+                st.rerun()
+        else:
+            _res = _quiz["current"]
+            if _item["kind"] == quiz_mode.MCQ:
+                st.write(_L["correct"] if _res["score"] else _L["wrong"])
+            else:
+                st.write(
+                    f"{_L['grade']}: {round(_res['score'] * 10, 1)} / 10"
+                    + "  ·  "
+                    + _L["ai_note" if _res["by"] == "ai" else "kw_note"]
+                    if _res["by"] != "empty" else _L["empty_answer"]
+                )
+                if _res["note"]:
+                    _box(_res["note"])
+            _box(_L["model"] + ":\n" + _res["model"])
+            _last = _quiz["i"] + 1 >= _count
+            if st.button(
+                _L["finish"] if _last else _L["next"], key="quiz_next"
+            ):
+                _quiz["results"].append(_res)
+                _quiz["i"] += 1
+                _quiz["current"] = None
+                st.rerun()
+
+    if st.button(_L["back"], key="quiz_exit"):
         st.session_state.pop("quiz", None)
         st.rerun()
 

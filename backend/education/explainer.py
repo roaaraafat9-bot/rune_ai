@@ -133,7 +133,8 @@ class Explainer:
                         "subject": subject,
                         "term": item["term"],
                         "questions": item["questions"],
-                        "answer": item["answer"]
+                        "answer": item["answer"],
+                        "group": path.stem
                     })
 
             except (OSError, ValueError, KeyError, TypeError) as error:
