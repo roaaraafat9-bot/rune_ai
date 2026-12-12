@@ -121,11 +121,23 @@ def change_subject():
     # تغيير المادة يفتح شات جديد للمادة دي
     st.session_state.chat_id = None
 
-if "theme" not in st.session_state:
-    st.session_state.theme = "Blue Mode"
+if "section" not in st.session_state:
+    st.session_state.section = (
+        AI_SECTION if st.session_state.subject == "general" else EDU_SECTION
+    )
 
-if st.session_state.theme not in ["Dark Mode", "Light Mode", "Blue Mode"]:
-    st.session_state.theme = "Blue Mode"
+# كل قسم له مود أساسي: RUNE AI أزرق، وRUNE EDUCATION دارك
+if "themes" not in st.session_state:
+    st.session_state.themes = {
+        AI_SECTION: "Blue Mode", EDU_SECTION: "Dark Mode"
+    }
+
+if st.session_state.themes.get(st.session_state.section) not in [
+    "Dark Mode", "Light Mode", "Blue Mode"
+]:
+    st.session_state.themes[st.session_state.section] = "Blue Mode"
+
+st.session_state.theme = st.session_state.themes[st.session_state.section]
 
 # =====================================================
 # 4. THEMES
@@ -228,7 +240,7 @@ with st.sidebar:
             help="Dark Mode",
             use_container_width=True
         ):
-            st.session_state.theme = "Dark Mode"
+            st.session_state.themes[st.session_state.section] = "Dark Mode"
             st.rerun()
 
     with col2:
@@ -238,7 +250,7 @@ with st.sidebar:
             help="Light Mode",
             use_container_width=True
         ):
-            st.session_state.theme = "Light Mode"
+            st.session_state.themes[st.session_state.section] = "Light Mode"
             st.rerun()
 
     with col3:
@@ -248,7 +260,7 @@ with st.sidebar:
             help="Blue Mode",
             use_container_width=True
         ):
-            st.session_state.theme = "Blue Mode"
+            st.session_state.themes[st.session_state.section] = "Blue Mode"
             st.rerun()
 
     st.caption("Selected: " + st.session_state.theme)
