@@ -110,6 +110,44 @@ def question_words(text):
     return words
 
 
+EXAM_DIR = Path(__file__).resolve().parent.parent / "data" / "exam"
+
+
+def _load_bank(folder):
+    """أسئلة الامتحان الجاهزة: exam/<المادة>/*.json -> كروت للامتحان."""
+    bank = []
+    folder = Path(folder)
+    if not folder.exists():
+        return bank
+    for path in sorted(folder.rglob("*.json")):
+        subject = path.relative_to(folder).parts[0].lower()
+        try:
+            with open(path, "r", encoding="utf-8-sig") as file:
+                items = json.load(file)
+            for item in items:
+                kind = item["type"]
+                question = item["q"].strip()
+                card = {
+                    "subject": subject,
+                    "term": question[:60],
+                    "questions": [question],
+                    "group": "bank",
+                    "bank": True,
+                    "kind": kind,
+                }
+                if kind == "mcq":
+                    options = list(item["options"])
+                    card["options"] = options
+                    card["correct"] = int(item["answer"])
+                    card["answer"] = options[card["correct"]]
+                else:
+                    card["answer"] = item["answer"]
+                bank.append(card)
+        except (OSError, ValueError, KeyError, TypeError, IndexError) as error:
+            print(f"Exam bank error in {path.name}: {error}")
+    return bank
+
+
 class Explainer:
     def __init__(self, folder=EXPLANATIONS_DIR):
         self.entries = []
@@ -142,6 +180,10 @@ class Explainer:
                 print(f"Explanation file error in {path.name}: {error}")
 
         self.smart = SmartSearch(cards, question_words)
+
+        # بنك أسئلة الامتحان (أسئلة جاهزة بإجاباتها) بيتحط جنب الكروت للامتحان بس
+        self.bank = _load_bank(EXAM_DIR)
+        self.exam_cards = cards + self.bank
 
     def subjects(self):
         """المواد اللي ليها شرح جاهز، بالترتيب."""

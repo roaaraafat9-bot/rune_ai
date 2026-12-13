@@ -900,7 +900,7 @@ _quiz = st.session_state.get("quiz")
 
 if _quiz is not None:
 
-    _cards = st.session_state.assistant.explainer.cards
+    _cards = st.session_state.assistant.explainer.exam_cards
     _subject = _quiz["subject"]
     _L = quiz_mode.labels(_subject)
     _tutor = st.session_state.assistant.tutor
@@ -918,7 +918,9 @@ if _quiz is not None:
         )
 
     def _begin(size, kinds):
-        new = quiz_mode.start(_cards, _subject, size, kinds, _seen)
+        new = quiz_mode.start(
+            _cards, _subject, size, kinds, _seen, words=question_words
+        )
         new["uid"] = st.session_state.get("quiz_uid", 0) + 1
         st.session_state.quiz_uid = new["uid"]
         st.session_state.quiz = new

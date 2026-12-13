@@ -1,0 +1,1144 @@
+[
+ {
+  "type": "mcq",
+  "q": "Which sentence is grammatically correct?",
+  "options": [
+   "Students who sleep regularly often concentrate more effectively.",
+   "Students slept regularly often concentrate more effectively.",
+   "Sleeping regularly, concentration improves the students.",
+   "Students sleeping regularly often concentrate more effectively them."
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mcq",
+  "q": "Which sentence uses a participle phrase correctly?",
+  "options": [
+   "Choosing balanced meals, teenagers can support steady energy levels.",
+   "Chosen balanced meals, teenagers can support steady energy levels.",
+   "Choosing balanced meals, steady energy supports teenagers.",
+   "Teenagers choosing balanced meals, they can support steady energy levels."
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mcq",
+  "q": "Which sentence contains a correct relative clause?",
+  "options": [
+   "The habits which reduce stress can be practised daily.",
+   "The habits, that reduce stress are different for each person.",
+   "The habits reducing stress, they can be practised daily.",
+   "The habits which reducing stress can be practised daily."
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mcq",
+  "q": "Which sentence is grammatically correct?",
+  "options": [
+   "Supported by family members, many teenagers maintain healthier routines.",
+   "Supporting by family members, many teenagers maintain healthier routines.",
+   "Many teenagers supported by family members, they maintain healthier routines.",
+   "Supported family members, many teenagers maintain healthier routines."
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mcq",
+  "q": "Choose the correct form: 'Teenagers ______ regular sleep routines often concentrate better.' (follow)",
+  "options": [
+   "following",
+   "follow",
+   "followed by",
+   "to follow"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mcq",
+  "q": "Choose the correct form: 'A bedtime routine ______ late-night screen use can improve sleep quality.' (reduce)",
+  "options": [
+   "reduces",
+   "reducing",
+   "reduced",
+   "reduce"
+  ],
+  "answer": 1
+ },
+ {
+  "type": "mcq",
+  "q": "The belief that 'actions can improve health, even if change takes time' best shows:",
+  "options": [
+   "self-efficacy",
+   "social comparison",
+   "the highlight-reel effect",
+   "sedentary behavior"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mcq",
+  "q": "Which situation is an example of a structural barrier to healthy living?",
+  "options": [
+   "A neighborhood has no safe pavement or affordable sports facility.",
+   "A student chooses not to bring sneakers.",
+   "A teenager prefers reading to football.",
+   "A family reminds a child to sleep earlier."
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mcq",
+  "q": "Which example is a nudge?",
+  "options": [
+   "Placing free water stations beside school entrances.",
+   "Banning every drink except water.",
+   "Punishing students who buy snacks.",
+   "Removing all choice from the cafeteria."
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mcq",
+  "q": "Agency refers to a person's ability to:",
+  "options": [
+   "make choices and take independent action",
+   "copy the behavior of influencers",
+   "avoid all social expectations",
+   "control other people's decisions"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mcq",
+  "q": "The ability to recover and adapt after difficulty is called:",
+  "options": [
+   "resilience",
+   "curation",
+   "nutrition",
+   "pressure"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mcq",
+  "q": "The power to make choices and act independently is called:",
+  "options": [
+   "agency",
+   "bias",
+   "nutrition",
+   "isolation"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "essay",
+  "q": "A school survey questioned only twelve students from one class and then claimed that all teenagers experience the same level of stress. Identify the weakness and explain why the conclusion should be treated cautiously.",
+  "answer": "The sample is far too small and comes from a single class, so it is not representative of all teenagers. Stress levels differ between ages, schools, backgrounds and circumstances. A conclusion about every teenager based on twelve students is a generalization and may be biased, so it should be treated with caution unless a larger, more varied sample supports it."
+ },
+ {
+  "type": "essay",
+  "q": "Should schools share responsibility for students' mental well-being? Give a judgment, reasoning and an example.",
+  "answer": "Yes, schools should share this responsibility because students spend a large part of the day there and stress often arises from school life. Schools can offer counselling, train teachers to notice warning signs and create a supportive environment. For example, a counselling service gives students a safe place to ask for help early, before pressure becomes a serious problem. Families remain important, so responsibility is shared rather than placed on schools alone."
+ },
+ {
+  "type": "mcq",
+  "q": "Complete the sentence correctly: 'If schools ______ counselling, more students may ask for help.' (offer)",
+  "options": [
+   "offer",
+   "offered",
+   "offering",
+   "will offering"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mcq",
+  "q": "Complete the sentence correctly: 'If teenagers exercise regularly, they ______ less stressed.' (feel)",
+  "options": [
+   "may feel",
+   "felt",
+   "feeling",
+   "may felt"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mcq",
+  "q": "The phrase 'highlight-reel effect' is closest in meaning to:",
+  "options": [
+   "curated reality",
+   "complete picture",
+   "honest presentation",
+   "real image"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mcq",
+  "q": "Complete the sentence: 'Supportive relationships can strengthen a young person's ______.' (resilient)",
+  "options": [
+   "resilience",
+   "resilient",
+   "resiliently",
+   "resiliences"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mcq",
+  "q": "Complete the sentence: 'The new ramp improved the ______ of the community sports center.' (accessible)",
+  "options": [
+   "accessibility",
+   "accessibly",
+   "accessible",
+   "access able"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "essay",
+  "q": "A character accepts a dangerous assignment and pretends to be a science student when writing to a famous editor. What do these actions suggest about his attitude to risk, and why is such a plan risky?",
+  "answer": "They suggest that he is willing to take risks and is driven by a desire for real adventure rather than safety. Pretending to be someone else is risky because the deception may be discovered, damaging his reputation, and because the assignment itself puts his life in danger. His choice shows courage mixed with impulsiveness."
+ },
+ {
+  "type": "mcq",
+  "q": "A clear limit on device use is called a:",
+  "options": [
+   "boundary",
+   "rehearsal",
+   "achievement",
+   "comparison"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mcq",
+  "q": "Complete absorption in a meaningful activity is called:",
+  "options": [
+   "flow",
+   "withdrawal",
+   "screen dependence",
+   "boundary"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "essay",
+  "q": "Karim plays an online game every evening. He has begun to limit it to one hour and spends the rest of his leisure time learning the guitar. Explain how the limit may help him and why learning the guitar could be a fulfilling activity.",
+  "answer": "The limit gives him control over his time, reduces screen dependence and leaves space for sleep, homework and other interests. Learning the guitar is fulfilling because it develops a new skill, gives a sense of achievement as he improves, and can absorb him completely in a creative activity. It also may be shared with others."
+ },
+ {
+  "type": "mcq",
+  "q": "A game that creates a strong need to keep playing may be described as:",
+  "options": [
+   "addictive",
+   "authentic",
+   "mindful",
+   "fulfilling"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mcq",
+  "q": "A practice session before a performance is called a:",
+  "options": [
+   "rehearsal",
+   "boundary",
+   "comparison",
+   "withdrawal"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "essay",
+  "q": "Maya sketches for an hour or two on several evenings, attends a school drama rehearsal every Thursday and writes short stories, but she often compares her work with other students' work and sometimes gives up when her first idea fails. Identify two habits that support her creative development and explain how each helps.",
+  "answer": "Regular sketching and weekly drama rehearsal are supportive habits. Regular practice builds skill and confidence over time, while rehearsal develops teamwork, discipline and the ability to improve through repetition. Both let her become absorbed in meaningful activities. Her tendency to compare herself with others and give up early works against her growth."
+ },
+ {
+  "type": "essay",
+  "q": "Nour enjoys cycling, but there are no safe routes near her home. Her school offers a free after-school walking club. Explain the structural access problem and how the school program may help.",
+  "answer": "The structural problem is that her environment lacks safe cycling routes, so her choice is limited by external conditions and not by her own motivation. The free school walking club removes the barrier by providing a safe, accessible and cost-free way to be active, so she can still enjoy physical leisure."
+ },
+ {
+  "type": "essay",
+  "q": "Should schools invest in making physical leisure activities more accessible? Give a judgment, reasoning and an example.",
+  "answer": "Yes, because many students cannot take part in physical activity because of cost, distance or safety, and schools can reduce these barriers. More active students tend to have better health and well-being. For example, a free after-school sports club lets students without a safe local space exercise regularly."
+ },
+ {
+  "type": "mcq",
+  "q": "A person who does very little exercise is described as:",
+  "options": [
+   "inactive",
+   "competitive",
+   "fulfilling",
+   "flexible"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mcq",
+  "q": "A diary entry about a difficult leisure experience should include:",
+  "options": [
+   "personal reflection",
+   "only facts",
+   "references",
+   "passive instructions"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mcq",
+  "q": "Complete the sentence correctly: 'After Mariam ______ the trip, she felt a sense of achievement.' (finish)",
+  "options": [
+   "finished",
+   "finishing to",
+   "finish",
+   "had finishes"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "essay",
+  "q": "Omar joins a free football club but dislikes constant competition. He enjoys walking with friends much more and does it regularly. What does this suggest about enjoyment and long-term participation?",
+  "answer": "It suggests that people keep up an activity when they enjoy it and it suits their personality, not simply because it is popular or competitive. Omar is more likely to stay active in the long term with walking because it is relaxing and social. Enjoyment is therefore a key factor in lasting participation."
+ },
+ {
+  "type": "essay",
+  "q": "Can a difficult physical leisure experience still be meaningful? Give a judgment, reasoning and an example.",
+  "answer": "Yes. A difficult experience can build resilience, confidence and a sense of achievement once it is completed. For example, finishing a long hiking trip despite tiredness can leave a person proud and more willing to face challenges, even if it was not comfortable at the time."
+ },
+ {
+  "type": "mcq",
+  "q": "Which translation best expresses this idea: 'Clear screen-time boundaries may help teenagers protect their sleep without completely stopping them from benefiting from technology'?",
+  "options": [
+   "Clear screen-time boundaries may help teenagers protect their sleep without preventing them completely from benefiting from technology.",
+   "Clear screens prevent teenagers from sleeping and using technology.",
+   "Teenagers must avoid all technology to protect their sleep.",
+   "Screen-time boundaries are useful only when teenagers stop using devices permanently."
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mcq",
+  "q": "A school places free water stations beside its entrances while keeping other drinks available. This is best described as:",
+  "options": [
+   "a nudge",
+   "a structural barrier",
+   "social comparison",
+   "withdrawal"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mcq",
+  "q": "Which is the most defensible analytical claim?",
+  "options": [
+   "Regular physical activity can support well-being, although access and personal circumstances also matter.",
+   "Exercise solves every mental-health problem.",
+   "No teenager can manage screen time independently.",
+   "Creative hobbies are always better than digital leisure."
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mcq",
+  "q": "A historical place that preserves shared experiences and collective identity can be described as:",
+  "options": [
+   "a site of memory",
+   "a digital archive",
+   "a viral claim",
+   "a news report"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mcq",
+  "q": "What is the antonym of 'massive'?",
+  "options": [
+   "tiny",
+   "enormous",
+   "impressive",
+   "ancient"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mcq",
+  "q": "A scientist encoded the research data before sending it. Which situation best reflects the meaning of 'encoded'?",
+  "options": [
+   "A computer changes information into a special form that can be stored or read electronically.",
+   "A student copies notes from the board into a notebook.",
+   "A teacher arranges books on a shelf by subject.",
+   "A photographer prints several pictures for an exhibition."
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mcq",
+  "q": "Which sentence uses a prepositional phrase of time correctly?",
+  "options": [
+   "The temple changed during the reigns of several pharaohs.",
+   "The temple changed at the reigns of several pharaohs.",
+   "The temple changed on the reigns of several pharaohs.",
+   "The temple changed along the reigns of several pharaohs."
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mcq",
+  "q": "Complete the sentence: 'Over the years, the continuous ______ of sand completely covered the ancient ruins.' (accumulate)",
+  "options": [
+   "accumulation",
+   "accumulative",
+   "accumulated",
+   "accumulating"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mcq",
+  "q": "Complete the sentence: 'The tomb was covered with detailed ______ telling the story of the king's reign.' (inscribe)",
+  "options": [
+   "inscriptions",
+   "inscribing",
+   "inscribed",
+   "inscriptive"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mcq",
+  "q": "Complete the sentence: 'Showing absolute ______ to his family, Saad works day and night to provide for them.' (devoted)",
+  "options": [
+   "devotion",
+   "devotedly",
+   "devote",
+   "devoting"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mcq",
+  "q": "Complete the sentence: 'Before sharing historical content, students should ______ the source and date.' (verification)",
+  "options": [
+   "verify",
+   "verifiable",
+   "verification",
+   "verifying"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mcq",
+  "q": "Complete the sentence: 'Reliable researchers work ______ when checking historical evidence.' (consistency)",
+  "options": [
+   "consistently",
+   "consistent",
+   "consistency",
+   "consisting"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mcq",
+  "q": "The old glass bottle was so ______ that staff carried it carefully.",
+  "options": [
+   "fragile",
+   "remarkable",
+   "submerged",
+   "accurate"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mcq",
+  "q": "Photographs, maps and notes provide ______ of discoveries.",
+  "options": [
+   "documentation",
+   "accuracy",
+   "excavation",
+   "tradition"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mcq",
+  "q": "Workers started an ______ after buried stones were found near the temple.",
+  "options": [
+   "excavation",
+   "documentation",
+   "accuracy",
+   "tradition"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mcq",
+  "q": "Choosing details to include or exclude in order to shape understanding is called:",
+  "options": [
+   "selective framing",
+   "conservation",
+   "chronology",
+   "excavation"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mcq",
+  "q": "Museum objects arranged by time are displayed in ______ order.",
+  "options": [
+   "chronological",
+   "selective",
+   "fragile",
+   "viral"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mcq",
+  "q": "Protecting fragile cultural objects from damage is called:",
+  "options": [
+   "conservation",
+   "framing",
+   "literacy",
+   "excavation"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mcq",
+  "q": "A person who organizes and looks after a museum's collections is a:",
+  "options": [
+   "curator",
+   "citizen journalist",
+   "visitor",
+   "representative"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "essay",
+  "q": "In an adventure story, a team is formed from men with very different personalities, including a boastful professor and a sceptical scientist. Explain one way such different personalities could strengthen the search for truth.",
+  "answer": "A confident leader pushes the expedition forward and brings bold ideas, while a sceptical colleague checks every claim and demands evidence. This balance means the team does not accept doubtful ideas without proof, and it keeps the discoveries more reliable. Different strengths such as courage, scientific doubt and practical skill complement each other."
+ },
+ {
+  "type": "essay",
+  "q": "Give one moment in which a sceptic's doubt protects scientific reasoning and one moment in which it may delay agreement.",
+  "answer": "Scepticism protects reasoning when the sceptic insists on seeing evidence before accepting an amazing claim, which prevents mistakes. It may delay agreement when the sceptic keeps refusing to accept evidence that has already been shown, causing arguments and wasting time. Healthy doubt is useful only when it is open to being persuaded."
+ },
+ {
+  "type": "mcq",
+  "q": "The opposite of 'resist' is:",
+  "options": [
+   "surrender",
+   "loyalty",
+   "preference",
+   "belonging"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mcq",
+  "q": "A formal report recommendation should tell readers:",
+  "options": [
+   "what should be done",
+   "what happened first",
+   "what the writer personally likes",
+   "what a logo looks like"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mcq",
+  "q": "Complete the sentence: 'My brother ______ simple designs to clothes with large names.' (preference)",
+  "options": [
+   "prefers",
+   "preferring",
+   "preferred to",
+   "preferable"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "essay",
+  "q": "A school canteen records large amounts of untouched food each day. Suggest two possible causes and two practical actions the school could take.",
+  "answer": "Possible causes are that the meals are unappealing or the portions are too large, or that students are not given enough time to eat. The school could survey students about their preferences and offer smaller, tastier portions, and it could lengthen the lunch break or let students choose their portions. Redistributing leftover food and raising awareness about waste would also help."
+ },
+ {
+  "type": "essay",
+  "q": "Should consumers resist brand pressure when a cheaper unbranded product has the same quality? Give judgment, reasoning and an example.",
+  "answer": "Yes, because paying more for a name alone wastes money and may reflect social pressure rather than real need. If a plain notebook has the same quality as a branded one at half the price, buying it is the more sensible choice. Mindful consumers compare quality and price, not logos, and so keep their freedom of choice."
+ },
+ {
+  "type": "essay",
+  "q": "A shopper chooses an expensive branded item because friends wear it, although an unbranded item is equally useful. Explain the influence of brand culture and one way to make a more mindful choice.",
+  "answer": "Brand culture makes people link a logo with status and belonging, so they buy to fit in with friends rather than for real value. A more mindful choice can be made by asking whether the item is needed, comparing quality and price with alternatives, and delaying the purchase before deciding."
+ },
+ {
+  "type": "essay",
+  "q": "Can mindful consumption help teenagers make freer choices? Give judgment, reasoning and an example.",
+  "answer": "Yes. Mindful consumption means thinking about why one wants a product, which reduces the effect of advertising and peer pressure. For example, a teenager who compares prices and decides not to buy a trendy jacket keeps control over their money and follows their own needs and values."
+ },
+ {
+  "type": "mcq",
+  "q": "A shop sign says 'Only three left!' It mainly creates a feeling of:",
+  "options": [
+   "urgency",
+   "generosity",
+   "belonging",
+   "confusion"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mcq",
+  "q": "A balanced product review should include:",
+  "options": [
+   "benefits and drawbacks",
+   "only praise",
+   "only complaints",
+   "no recommendation"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mcq",
+  "q": "Choose the correct form: 'Stop ______ and finish your homework first.'",
+  "options": [
+   "scrolling",
+   "to scroll",
+   "scrolled",
+   "scrolls"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mcq",
+  "q": "Choose the correct form: 'Researchers ______ that shoppers in a sale often spend more overall.'",
+  "options": [
+   "have found",
+   "finds",
+   "are finded",
+   "has found"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "essay",
+  "q": "A user likes an app because it gives quick access to information, but repeated alerts waste time and break concentration. Give one benefit, two drawbacks and a suitable recommendation.",
+  "answer": "Benefit: the app gives quick access to useful information. Drawbacks: the constant alerts waste time and interrupt concentration, which makes studying or working harder. Recommendation: keep the app but switch off unnecessary notifications and check it at set times."
+ },
+ {
+  "type": "mcq",
+  "q": "Which action best demonstrates media literacy?",
+  "options": [
+   "Checking the source, date, evidence and other reliable accounts before reposting",
+   "Sharing a claim because a friend posted it",
+   "Trusting a video because it has dramatic music",
+   "Rejecting every online source without examining it"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mcq",
+  "q": "A customer repeatedly buys the same brand because its logo is connected with identity and belonging. This best illustrates:",
+  "options": [
+   "brand loyalty",
+   "excavation",
+   "documentation",
+   "conservation"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mcq",
+  "q": "A message says 'Only two left - sale ends in three minutes!' It mainly tries to create:",
+  "options": [
+   "urgency and loss aversion",
+   "accuracy and patience",
+   "chronological order",
+   "conservation awareness"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mcq",
+  "q": "Which evidence would make a historical online claim most credible?",
+  "options": [
+   "Dates, expert comments, photographs and links to a verifiable archive",
+   "Millions of views",
+   "An anonymous caption",
+   "A dramatic soundtrack"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mcq",
+  "q": "Complete the sentence: 'Historical reports should present evidence with ______ rather than exaggeration.' (accurate)",
+  "options": [
+   "accuracy",
+   "accurately",
+   "accurate",
+   "accuracies"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mcq",
+  "q": "Complete the sentence: 'Strong media ______ helps users question emotional or misleading claims.' (literate)",
+  "options": [
+   "literacy",
+   "literately",
+   "literal",
+   "literature"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mcq",
+  "q": "Complete the sentence: 'A careful shopper is less likely to make an ______ purchase under time pressure.' (impulse)",
+  "options": [
+   "impulsive",
+   "impulsively",
+   "impulse",
+   "impulsion"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mcq",
+  "q": "An area with many different kinds of plants and animals has rich ______.",
+  "options": [
+   "biodiversity",
+   "intensity",
+   "fraction",
+   "consensus"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mcq",
+  "q": "Which modal verb is most commonly used to give advice or make a recommendation?",
+  "options": [
+   "should",
+   "might",
+   "can",
+   "could"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "essay",
+  "q": "Rewrite the two sentences as one using a cause connector: 'The ice melts. Sea levels rise.'",
+  "answer": "Sea levels rise because the ice melts. (Alternatively: The ice melts, so sea levels rise.) A cause connector such as 'because', 'so' or 'as a result' shows that the first event leads to the second."
+ },
+ {
+  "type": "essay",
+  "q": "Should governments invest urgently in renewable energy? Justify your judgment with reasoning and an example.",
+  "answer": "Yes. Burning fossil fuels releases greenhouse gases that cause global warming, and renewable sources such as solar and wind produce far less pollution. Investing now also creates jobs and reduces dependence on imported fuel. For example, a country that builds large solar farms can supply clean electricity and lower its emissions over the long term."
+ },
+ {
+  "type": "mcq",
+  "q": "A general agreement among a group of people is called a:",
+  "options": [
+   "consensus",
+   "hurricane",
+   "fraction",
+   "bleaching"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mcq",
+  "q": "Geothermal energy uses:",
+  "options": [
+   "the Earth's heat",
+   "moving water",
+   "sunlight",
+   "coal"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mcq",
+  "q": "Choose the best word to complete: '______ the planet is warming, glaciers are melting faster.'",
+  "options": [
+   "As",
+   "Despite",
+   "Unless",
+   "Although not"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "essay",
+  "q": "Can renewable energy significantly reduce the effects of the climate crisis? Give judgment, reasoning and an example.",
+  "answer": "Yes, to a large extent. Renewable energy replaces fossil fuels, the main source of the greenhouse gases that trap heat, so it directly cuts emissions. It cannot solve the problem alone, because forests, transport and industry also matter. For example, replacing a coal power plant with wind turbines greatly reduces the carbon dioxide released."
+ },
+ {
+  "type": "mcq",
+  "q": "Ocean acidification means that oceans become more:",
+  "options": [
+   "acidic",
+   "fertile",
+   "stable",
+   "dry"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mcq",
+  "q": "A leaflet encouraging action should usually include:",
+  "options": [
+   "a clear call to action",
+   "a fictional climax",
+   "dialogue",
+   "a secret"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mcq",
+  "q": "Gases released into the atmosphere are called:",
+  "options": [
+   "emissions",
+   "initiatives",
+   "efficiency",
+   "awareness"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mcq",
+  "q": "Young people working together on a campaign show:",
+  "options": [
+   "participation",
+   "isolation",
+   "indifference",
+   "waste"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "essay",
+  "q": "A city launches clean transport, recycling and awareness projects while residents change their daily habits. Explain why both institutional and individual actions may be necessary.",
+  "answer": "Institutional actions such as public transport, recycling systems and laws make sustainable choices possible on a large scale. Individual habits such as saving energy and reducing waste are needed to use those systems and to add up to real change. Without the city's projects individuals have limited options, and without individual cooperation the projects have little effect, so both are necessary."
+ },
+ {
+  "type": "essay",
+  "q": "Which creates more lasting environmental change: large-scale projects or repeated small actions? Give judgment, reasoning and an example.",
+  "answer": "Both matter, but large-scale projects tend to create more lasting change because they affect many people at once and are backed by funding and law. Small actions become lasting when they turn into habits shared by a community. For example, a national recycling programme works best when households also sort their waste every day."
+ },
+ {
+  "type": "essay",
+  "q": "To what extent can young people lead environmental change in their communities? Give judgment, reasoning and evidence.",
+  "answer": "To a large extent. Young people have energy, new ideas and skill with social media that help them spread awareness quickly. They can organise tree-planting days or school recycling campaigns and influence their families. However, they still need support from adults and institutions for funding and policy, so their leadership is strongest when it is part of a wider effort."
+ },
+ {
+  "type": "mcq",
+  "q": "A post about climate change gives no source but uses alarming images and absolute claims. The most appropriate first response is to:",
+  "options": [
+   "verify the source, evidence, date and relevant expert information",
+   "share it quickly because the issue is urgent",
+   "reject climate science completely",
+   "judge it only by the number of views"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mcq",
+  "q": "A city installs solar panels, improves public transport and runs recycling campaigns while residents change daily habits. This most strongly supports the claim that:",
+  "options": [
+   "environmental change may require both institutional and individual action",
+   "only individual action matters",
+   "technology alone solves environmental problems",
+   "awareness campaigns make infrastructure unnecessary"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mcq",
+  "q": "Which is the strongest evidence-based conclusion?",
+  "options": [
+   "Different problems require evaluation of evidence, context, benefits, limitations and responsibility.",
+   "All digital platforms are harmful.",
+   "Renewable energy is perfect and has no limitations.",
+   "Popular choices are usually the most reliable choices."
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mcq",
+  "q": "The variety of plant and animal life in an area is called:",
+  "options": [
+   "biodiversity",
+   "urgency",
+   "resilience",
+   "chronology"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "essay",
+  "q": "Explain in your own words what the phrase 'false pressure to act immediately' means in a shopping context, and name one way a shopper can resist it.",
+  "answer": "It means that sellers create artificial urgency, for example with countdown timers or 'only two left' messages, to make buyers decide quickly without thinking. A shopper can resist it by pausing, comparing prices and asking whether the purchase is really needed before paying."
+ },
+ {
+  "type": "mcq",
+  "q": "A lifestyle account shows only carefully selected achievements and removes ordinary moments. The account is best described as:",
+  "options": [
+   "curated",
+   "balanced",
+   "private",
+   "unrelated"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mcq",
+  "q": "Hind judges her ordinary school day against influencers' holiday photographs. This is an example of:",
+  "options": [
+   "social comparison",
+   "mindful consumption",
+   "structural support",
+   "personal agency"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mcq",
+  "q": "Which sentence is the most neutral?",
+  "options": [
+   "Some students may find an early routine helpful.",
+   "Anyone who rests is lazy.",
+   "This routine is absolutely perfect for everyone.",
+   "Only unsuccessful people miss a workout."
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mcq",
+  "q": "Which persuasive technique is used in 'Can any teenager realistically maintain this routine every day?'",
+  "options": [
+   "A rhetorical question",
+   "An intensifier",
+   "An absolute word",
+   "A relative clause"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mcq",
+  "q": "In the sentence 'This is an extremely difficult routine', the word 'extremely' is an example of:",
+  "options": [
+   "an intensifier",
+   "a rhetorical question",
+   "a relative clause",
+   "a nudge"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "essay",
+  "q": "What is a rhetorical question, and why do writers use one?",
+  "answer": "A rhetorical question is asked for effect rather than to get an answer. Writers use it to make readers think, to emphasise a point and to influence the reader's opinion, because the answer is usually assumed to be obvious."
+ },
+ {
+  "type": "mcq",
+  "q": "A teenager who spends most of the day sitting and does very little exercise is described as:",
+  "options": [
+   "inactive",
+   "flexible",
+   "fulfilling",
+   "competitive"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mcq",
+  "q": "'Many people now have access to computers and the internet.' What does 'access' mean here?",
+  "options": [
+   "the opportunity or right to use something",
+   "the responsibility for taking care of something",
+   "the ability to repair or improve something",
+   "the ownership of something"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mcq",
+  "q": "Which situation is an access barrier to sport?",
+  "options": [
+   "A student cannot afford the club fee and has no safe transport to the sports centre.",
+   "A student prefers swimming to basketball.",
+   "A student prefers exercising at a different time.",
+   "A family encourages regular movement."
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mcq",
+  "q": "Complete the sentence: 'Regular exercise has a ______ effect on teenagers' mental health.' (significance)",
+  "options": [
+   "significant",
+   "significance",
+   "significantly",
+   "signify"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mcq",
+  "q": "In the phrase 'as the morning wore on', the words 'wore on' mean:",
+  "options": [
+   "passed gradually",
+   "became more enjoyable",
+   "ended suddenly",
+   "shone brightly"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mcq",
+  "q": "A place preserving shared identity is called:",
+  "options": [
+   "a site of memory",
+   "a viral claim",
+   "an archive post",
+   "a report"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mcq",
+  "q": "A museum curator is a person who:",
+  "options": [
+   "selects, organizes and looks after museum objects",
+   "writes news about museums",
+   "visits museums for fun",
+   "sells tickets"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mcq",
+  "q": "Choose the best word: '______ its large size, the museum can guide visitors through a clear story.'",
+  "options": [
+   "Despite",
+   "Although",
+   "But",
+   "However"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "essay",
+  "q": "A museum arranges objects by date, provides labels in several languages and protects fragile pieces in special cases. Identify two features that help the museum tell history clearly and explain why.",
+  "answer": "Arranging objects by date lets visitors follow events in chronological order and see how things changed over time. Multilingual labels make the explanations understandable to visitors from different countries, so more people can learn from the exhibits. Protecting fragile pieces preserves the evidence for future generations."
+ },
+ {
+  "type": "essay",
+  "q": "Do museums preserve identity as well as objects? Give a judgment, reasoning and one example.",
+  "answer": "Yes. Museums preserve objects, but they also keep the stories, traditions and achievements that belong to a people, which shapes a shared identity. For example, a museum of ancient Egyptian artifacts reminds visitors of their history and gives a sense of pride and belonging."
+ },
+ {
+  "type": "essay",
+  "q": "Is a chronological display the best way for a museum to tell a historical story? Give judgment, reasoning and an example.",
+  "answer": "It is a very good way, though not the only one. A chronological display shows cause and effect and how a society developed, which is easy for visitors to follow. However, a thematic display, such as one about daily life across periods, can sometimes show connections better. A museum may combine both approaches."
+ },
+ {
+  "type": "essay",
+  "q": "A historical site contains inscriptions from several periods. Guides explain how it changed over centuries and why local people still value it. What makes it a site of memory? Give two details.",
+  "answer": "It is a site of memory because it preserves evidence of the past through its inscriptions from different periods, and because local people still value it as part of their shared identity. People gather there to remember and pass on their history to the next generation."
+ },
+ {
+  "type": "mcq",
+  "q": "Which sentence is grammatically correct?",
+  "options": [
+   "The local library has received many new books this week.",
+   "The local library have received many new books this week.",
+   "The local library has receive many new books this week.",
+   "The local library has been receive many new books this week."
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mcq",
+  "q": "Which sentence is grammatically correct?",
+  "options": [
+   "The science project has been signed by the teacher.",
+   "The science project have been sign by the teacher.",
+   "The science project has been sign by the teacher.",
+   "The science project have signed by the teacher."
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mcq",
+  "q": "True or false? Loss aversion is a psychological trick in which a price drop creates the false impression of a loss if an unnecessary item is left unpurchased, so shoppers driven by it are mainly trying to maximize their actual benefit rather than avoid perceived losses.",
+  "options": [
+   "True",
+   "False"
+  ],
+  "answer": 1
+ },
+ {
+  "type": "mcq",
+  "q": "True or false? Retailers use countdown clocks mainly to give consumers adequate time to review product specifications before paying.",
+  "options": [
+   "True",
+   "False"
+  ],
+  "answer": 1
+ },
+ {
+  "type": "mcq",
+  "q": "A strong will to finish a task is called:",
+  "options": [
+   "determination",
+   "communication",
+   "innovation",
+   "participation"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mcq",
+  "q": "Which action best represents eco-activism?",
+  "options": [
+   "Organizing a community recycling campaign",
+   "Ignoring local waste",
+   "Increasing unnecessary consumption",
+   "Avoiding all teamwork"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mcq",
+  "q": "Which detail best shows that a project is affordable?",
+  "options": [
+   "Its materials cost less than the stated budget.",
+   "It is discussed at a conference.",
+   "It uses solar energy.",
+   "It has a memorable name."
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mcq",
+  "q": "Young environmental leaders can create change through:",
+  "options": [
+   "innovation and community action",
+   "silence and isolation",
+   "waste and overconsumption",
+   "avoiding evidence"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "essay",
+  "q": "A group of students designs a low-cost solar device, presents it at a youth summit and then works with volunteers to install similar devices in their community. What shows that the project combines innovation and collective action, and what evidence would you need to judge its success?",
+  "answer": "The design of a new low-cost device shows innovation, while presenting it and working with volunteers to install it shows collective action. To judge success we would need evidence such as the number of devices installed, how much energy or money they save, feedback from users, and whether they keep working over time."
+ }
+]

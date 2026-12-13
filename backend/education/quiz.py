@@ -120,23 +120,30 @@ def short_answer(card, lines=2, limit=230):
 
 
 def pools(cards, subject):
-    """أرقام الكروت لكل نوع سؤال متاح في المادة."""
+    """أرقام الكروت لكل نوع سؤال متاح في المادة (كروت الشرح + بنك الأسئلة)."""
     own = [
         n for n, c in enumerate(cards)
-        if c["subject"] == subject and c["questions"]
+        if c["subject"] == subject and c["questions"] and not c.get("bank")
     ]
-    out = {MCQ: [n for n in own if short_answer(cards[n])]}
+    bank = {}
+    for n, c in enumerate(cards):
+        if c["subject"] == subject and c.get("bank"):
+            bank.setdefault(c["kind"], []).append(n)
+
+    out = {MCQ: [n for n in own if short_answer(cards[n])] + bank.get(MCQ, [])}
     if subject == "arabic":
         writing = [n for n in own if _is_writing(cards[n])]
-        texts = [
-            n for n in own
-            if _is_text(cards[n]) and n not in writing
-        ]
-        out[TEXTS] = texts
-        out[WRITING] = writing
-        out[ESSAY] = [n for n in own if n not in writing and n not in texts]
+        texts = [n for n in own if _is_text(cards[n]) and n not in writing]
+        out[TEXTS] = texts + bank.get(TEXTS, [])
+        out[WRITING] = writing + bank.get(WRITING, [])
+        out[ESSAY] = (
+            [n for n in own if n not in writing and n not in texts]
+            + bank.get(ESSAY, [])
+        )
     else:
-        out[ESSAY] = own
+        out[ESSAY] = (
+            own + bank.get(ESSAY, []) + bank.get(TEXTS, []) + bank.get(WRITING, [])
+        )
     return {kind: ids for kind, ids in out.items() if ids}
 
 
@@ -224,6 +231,8 @@ def best_question(card):
 def phrase(card, kind):
     """(نص السؤال كامل وواضح، تلميح عن شكل الإجابة المطلوبة)."""
     en = card["subject"] in LANGUAGE_SUBJECTS
+    if card.get("bank"):
+        return card["questions"][0], HINTS[en][kind]
     q = best_question(card).strip()
     if _looks_like_question(q):
         if not en and q[-1] not in "؟?." and not any(
@@ -239,7 +248,7 @@ def phrase(card, kind):
 
 # ---------- بناء الامتحان ----------
 
-def build_items(cards, subject, size, kinds, seen=None, seed=None):
+def build_items(cards, subject, size, kinds, seen=None, seed=None, words=None):
     """قايمة أسئلة {card, kind, options, correct} من غير تكرار."""
     rng = random.Random(seed)
     pool = pools(cards, subject)
@@ -276,32 +285,63 @@ def build_items(cards, subject, size, kinds, seen=None, seed=None):
 
     for item in items:
         if item["kind"] == MCQ:
-            item.update(_options(cards, subject, item["card"], rng))
+            item.update(_options(cards, subject, item["card"], rng, words))
 
     rng.shuffle(items)
     seen.update(used)
     return items
 
 
-def _options(cards, subject, n, rng):
+def _jaccard(a, b):
+    return len(a & b) / len(a | b) if a and b else 0.0
+
+
+def _options(cards, subject, n, rng, words=None):
+    """
+    الاختيارات الغلط قريبة من موضوع السؤال (من كروت شبهه)
+    بس مش هي إجابته، فيبقى فيه تنوع من غير ما الإجابة تبان.
+    """
+    if cards[n].get("bank"):
+        options = list(cards[n]["options"])
+        right = options[cards[n]["correct"]]
+        rng.shuffle(options)
+        return {"options": options, "correct": options.index(right)}
     right = short_answer(cards[n])
-    others = [
-        short_answer(c) for m, c in enumerate(cards)
-        if m != n and c["subject"] == subject and short_answer(c)
-    ]
-    others = [o for o in set(others) if o != right]
-    rng.shuffle(others)
-    options = [right] + others[:3]
+    key = (lambda t: set(words(t))) if words else (lambda t: set(t.split()))
+    topic = key(cards[n]["term"] + " " + " ".join(cards[n]["questions"]))
+    right_words = key(right)
+    scored, seen_text = [], {right}
+    for m, c in enumerate(cards):
+        if m == n or c["subject"] != subject or c.get("bank"):
+            continue
+        text = short_answer(c)
+        if not text or text in seen_text:
+            continue
+        # إجابة شبه الصح جدًا ممكن تتحسب صح، نبعدها
+        if _jaccard(key(text), right_words) > 0.6:
+            continue
+        seen_text.add(text)
+        sim = _jaccard(topic, key(c["term"] + " " + " ".join(c["questions"])))
+        scored.append((sim, rng.random(), text))
+    scored.sort(reverse=True)
+    near = [t for sim, _, t in scored[:10]]
+    rng.shuffle(near)
+    picks = near[:3]
+    if len(picks) < 3:
+        rest = [t for _, _, t in scored[10:]]
+        rng.shuffle(rest)
+        picks += rest[:3 - len(picks)]
+    options = [right] + picks
     rng.shuffle(options)
     return {"options": options, "correct": options.index(right)}
 
 
-def start(cards, subject, size, kinds, seen=None, seed=None):
+def start(cards, subject, size, kinds, seen=None, seed=None, words=None):
     return {
         "subject": subject,
         "size": size,
         "kinds": list(kinds),
-        "items": build_items(cards, subject, size, kinds, seen, seed),
+        "items": build_items(cards, subject, size, kinds, seen, seed, words),
         "i": 0,
         "results": [],
         "current": None,
