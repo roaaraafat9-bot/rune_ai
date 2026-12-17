@@ -1,3 +1,4 @@
+import os
 import streamlit as st
 import sys
 import html
@@ -103,6 +104,10 @@ def delete_chat(cid):
     if st.session_state.chat_id == cid:
         st.session_state.chat_id = None
 
+
+# الامتحان (Quiz) متقفل لحد ما المنهج يخلص: غيّري False لـ True أو
+# حطي RUNE_QUIZ=1 في Secrets عشان يرجع.
+QUIZ_ENABLED = os.environ.get("RUNE_QUIZ", "0") == "1"
 
 AI_SECTION = "🤖 RUNE AI"
 EDU_SECTION = "🎓 RUNE EDUCATION"
@@ -341,8 +346,8 @@ with st.sidebar:
             format_func=lambda s: " ".join(subject_info(s)[:2])
         )
 
-        # الكويز تحت المواد على طول
-        if st.button(
+        # الكويز تحت المواد على طول (مقفول دلوقتي لحد آخر السنة)
+        if QUIZ_ENABLED and st.button(
             "🎯 Quiz",
             key="start_quiz",
             use_container_width=True
