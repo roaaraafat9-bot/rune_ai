@@ -276,20 +276,20 @@ def _write_cookie(st, value):
 BOX_LABEL = "rune_rt_box"
 
 
-def _cookie_probe(st):
-    """من غير ما نوقف الصفحة: المتصفح بيقرا الكوكي ويحطه (أو none) في خانة
-    مخفية، فيعمل Streamlit rerun ونقرا القيمة."""
+def _probe(st, key, label, js_value):
+    """من غير ما نوقف الصفحة: المتصفح بيحسب js_value ويحطها في خانة مخفية
+    (key/label)، فيعمل Streamlit rerun ونقرا القيمة من session_state[key]."""
     import streamlit.components.v1 as components
     st.markdown(
-        "<style>.st-key-rt_box{position:absolute!important;left:-9999px;"
-        "height:0;overflow:hidden}</style>",
+        "<style>.st-key-%s{position:absolute!important;left:-9999px;"
+        "height:0;overflow:hidden}</style>" % key,
         unsafe_allow_html=True,
     )
-    st.text_input(BOX_LABEL, key="rt_box", label_visibility="collapsed")
+    st.text_input(label, key=key, label_visibility="collapsed")
     components.html(
         "<script>(function(){var p=window.parent,d;try{d=p.document;}"
-        "catch(e){return;}try{var c=d.cookie.match(/%s=([^;]+)/);"
-        "var val=c?c[1]:'none';var n=0;"
+        "catch(e){return;}try{var val;try{val=%s;}catch(e2){val='none';}"
+        "var n=0;"
         "var t=setInterval(function(){n++;"
         "var el=d.querySelector('input[aria-label=\"%s\"]');"
         "if(!el&&n<50)return;clearInterval(t);if(!el)return;"
@@ -303,7 +303,110 @@ def _cookie_probe(st):
         "el.dispatchEvent(new p.Event('input',{bubbles:true}));"
         "el.dispatchEvent(new p.KeyboardEvent('keydown',"
         "{key:'Enter',code:'Enter',keyCode:13,bubbles:true}));"
-        "el.blur();},100);}catch(e){}})();</script>" % (COOKIE, BOX_LABEL),
+        "el.blur();},100);}catch(e){}})();</script>" % (js_value, label),
+        height=0,
+    )
+
+
+def _cookie_probe(st):
+    _probe(
+        st, "rt_box", BOX_LABEL,
+        "(function(){var c=d.cookie.match(/%s=([^;]+)/);"
+        "return c?c[1]:'none';})()" % COOKIE,
+    )
+
+
+GUEST_KEY = "rune_guest_chats"
+GUEST_BOX_LABEL = "rune_chats_box"
+
+
+class BrowserChatStore(MemoryChatStore):
+    """شاتات الزائر بتتحفظ في متصفح الجهاز نفسه (localStorage)، من غير حساب.
+    النصوص بس بتتحفظ، والمرفقات (صور/ملفات) بتفضل في الجلسة الحالية."""
+
+    def to_json(self):
+        import json
+        data = {}
+        for cid, chat in self.chats.items():
+            messages = [
+                {"role": m.get("role"), "content": m.get("content", "")}
+                for m in chat.get("messages", [])
+                if m.get("content")
+            ]
+            if messages:
+                data[cid] = {
+                    "subject": chat.get("subject", "general"),
+                    "title": chat.get("title", ""),
+                    "updated": chat.get("updated", 0),
+                    "messages": messages,
+                }
+        return json.dumps(data, ensure_ascii=False)
+
+    def load_json(self, text):
+        """بيدمج الشاتات المحفوظة (من غير ما يمسح اللي اتعمل في الجلسة)."""
+        import json
+        try:
+            data = json.loads(text)
+        except (TypeError, ValueError):
+            return 0
+        if not isinstance(data, dict):
+            return 0
+        added = 0
+        for cid, chat in data.items():
+            if cid in self.chats or not isinstance(chat, dict):
+                continue
+            messages = chat.get("messages")
+            if not isinstance(messages, list):
+                continue
+            clean = [
+                {"role": str(m.get("role", "user")), "content": str(m.get("content", ""))}
+                for m in messages if isinstance(m, dict)
+            ]
+            if not clean:
+                continue
+            self.chats[str(cid)] = {
+                "subject": str(chat.get("subject", "general")),
+                "title": str(chat.get("title", "")),
+                "updated": float(chat.get("updated", 0) or 0),
+                "messages": clean,
+            }
+            added += 1
+        return added
+
+
+def guest_restore(st, store):
+    """مرة واحدة: بيرجّع شاتات الزائر المحفوظة في متصفحه."""
+    if st.session_state.get("_guest_loaded"):
+        return
+    if not (st.session_state.get("_rt_skip") or st.session_state.get("_clear_cookie")):
+        return  # لسه بنشوف لو فيه تسجيل دخول محفوظ
+    box = st.session_state.get("chats_box")
+    if box is None:
+        _probe(
+            st, "chats_box", GUEST_BOX_LABEL,
+            "(localStorage.getItem('%s')||'none')" % GUEST_KEY,
+        )
+        return
+    if box != "none":
+        store.load_json(box)
+    st.session_state["_guest_loaded"] = True
+
+
+def guest_sync(st, store):
+    """بيكتب الشاتات في متصفح الزائر لما تتغير (بعد ما الاسترجاع يخلص)."""
+    import json
+    import streamlit.components.v1 as components
+    if not st.session_state.get("_guest_loaded"):
+        return
+    data = store.to_json()
+    if data == st.session_state.get("_guest_saved"):
+        return
+    st.session_state["_guest_saved"] = data
+    # json.dumps مرتين: نص JS آمن جوه <script>
+    literal = json.dumps(data).replace("</", "<\\/")
+    components.html(
+        "<script>try{localStorage.setItem(%s,%s);}catch(e){}</script>"
+        % (json.dumps(GUEST_KEY), literal),
         height=0,
     )
 

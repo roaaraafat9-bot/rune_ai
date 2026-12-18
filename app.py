@@ -28,7 +28,7 @@ from education.explainer import subject_info
 from core.chat_store import ChatStore
 from core.accounts import (
     auth_enabled, get_accounts, sidebar_login, log_out,
-    SupabaseChatStore, MemoryChatStore
+    SupabaseChatStore, BrowserChatStore, guest_restore, guest_sync
 )
 from core import pwa
 from core import notes as notes_page
@@ -72,11 +72,14 @@ if ACCOUNTS is not None:
         st.session_state.chat_id = None
 elif _store is None:
     if auth_enabled():
-        # زائر على السايت: شاتات في الذاكرة لجلسته بس (محدش غيره يشوفها)
-        st.session_state.store = MemoryChatStore()
+        # زائر على السايت: شاتات محفوظة في متصفحه هو بس (محدش غيره يشوفها)
+        st.session_state.store = BrowserChatStore()
     else:
         # تشغيل على جهازك: حفظ في ملف محلي
         st.session_state.store = ChatStore(Path(__file__).parent / "chat_history")
+
+if ACCOUNTS is None and auth_enabled():
+    guest_restore(st, st.session_state.store)
 
 # الشات المفتوح دلوقتي (None = شات جديد لسه فاضي)
 if "chat_id" not in st.session_state:
@@ -1327,3 +1330,7 @@ if not logo_base64:
     st.sidebar.warning(
         "Missing image file: ron_logo.jpg"
     )
+
+# حفظ شاتات الزائر في متصفحه (لو مش داخل بحساب)
+if ACCOUNTS is None and auth_enabled():
+    guest_sync(st, st.session_state.store)
