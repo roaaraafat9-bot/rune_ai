@@ -739,6 +739,127 @@ st.markdown(
         background: transparent;
     }}
 
+    /* FORMS: خطوط واضحة في كل المودات (مدخلات، أزرار الفورم، تابات، قوايم) */
+
+    [data-testid="stWidgetLabel"] p,
+    [data-testid="stWidgetLabel"] label,
+    .stRadio label p,
+    .stCheckbox label p,
+    .stTextInput label p,
+    .stTextArea label p,
+    .stSelectbox label p,
+    .stMultiSelect label p,
+    .stSlider label p {{
+        color: var(--text) !important;
+    }}
+
+    .stTextInput [data-baseweb="input"],
+    .stTextInput [data-baseweb="base-input"],
+    .stTextInput [data-testid="stTextInputRootElement"],
+    .stTextArea [data-baseweb="textarea"],
+    .stTextArea [data-baseweb="base-input"],
+    .stNumberInput [data-baseweb="input"],
+    .stNumberInput [data-baseweb="base-input"],
+    .stSelectbox [data-baseweb="select"] > div,
+    .stMultiSelect [data-baseweb="select"] > div {{
+        background: var(--input) !important;
+        border-color: var(--border) !important;
+    }}
+
+    .stTextInput input,
+    .stTextArea textarea,
+    .stNumberInput input,
+    .stSelectbox input,
+    .stMultiSelect input {{
+        color: var(--text) !important;
+        -webkit-text-fill-color: var(--text) !important;
+        caret-color: var(--accent) !important;
+        background: transparent !important;
+    }}
+
+    .stTextInput input::placeholder,
+    .stTextArea textarea::placeholder,
+    .stNumberInput input::placeholder {{
+        color: var(--muted) !important;
+        -webkit-text-fill-color: var(--muted) !important;
+        opacity: 1;
+    }}
+
+    .stTextInput button,
+    .stTextInput button svg,
+    .stSelectbox svg,
+    .stMultiSelect svg {{
+        color: var(--text) !important;
+        fill: var(--text) !important;
+    }}
+
+    .stSelectbox [data-baseweb="select"] *,
+    .stMultiSelect [data-baseweb="select"] span {{
+        color: var(--text) !important;
+        -webkit-text-fill-color: var(--text) !important;
+    }}
+
+    [data-baseweb="popover"] ul,
+    [data-baseweb="popover"] li,
+    [data-baseweb="popover"] [role="listbox"],
+    [data-baseweb="popover"] [role="option"] {{
+        background: var(--bg) !important;
+        color: var(--text) !important;
+    }}
+
+    [data-testid="stFormSubmitButton"] button,
+    [data-testid="stBaseButton-secondaryFormSubmit"],
+    [data-testid="stBaseButton-secondary"],
+    [data-testid="stDownloadButton"] button {{
+        background: var(--surface) !important;
+        color: var(--text) !important;
+        -webkit-text-fill-color: var(--text) !important;
+        border: 1px solid var(--border) !important;
+        border-radius: 12px !important;
+    }}
+
+    [data-testid="stFormSubmitButton"] button p,
+    [data-testid="stBaseButton-secondaryFormSubmit"] p,
+    [data-testid="stBaseButton-secondary"] p,
+    .stButton button p {{
+        color: var(--text) !important;
+    }}
+
+    [data-testid="stFormSubmitButton"] button:hover {{
+        border-color: var(--accent) !important;
+        box-shadow: 0 0 10px var(--accent);
+    }}
+
+    [data-testid="stForm"] {{
+        border-color: var(--border) !important;
+    }}
+
+    button[data-baseweb="tab"],
+    button[data-baseweb="tab"] p {{
+        color: var(--muted) !important;
+    }}
+
+    button[data-baseweb="tab"][aria-selected="true"],
+    button[data-baseweb="tab"][aria-selected="true"] p {{
+        color: var(--text) !important;
+    }}
+
+    [data-testid="stExpander"] summary,
+    [data-testid="stExpander"] summary p,
+    [data-testid="stExpander"] summary span {{
+        color: var(--text) !important;
+    }}
+
+    [data-testid="stCaptionContainer"],
+    [data-testid="stCaptionContainer"] p {{
+        color: var(--muted) !important;
+    }}
+
+    [data-testid="stAlert"] p,
+    [data-testid="stAlert"] div {{
+        color: inherit;
+    }}
+
     /* TABLET */
 
     @media (max-width: 1024px) {{
