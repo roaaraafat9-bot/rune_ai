@@ -7,6 +7,7 @@ BACKEND_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BACKEND_DIR))
 
 from core.rune_core import RuneCore
+from core import live_info
 from core.mistral_engine import AIError, MistralEngine
 from core.cloudflare_engine import CloudflareEngine
 from knowledge_base import KnowledgeBase
@@ -278,6 +279,13 @@ class EducationAssistant:
         if self.tutor is None:
             return self.explanation_response(question, subject)
 
+        # طقس وأماكن ومحطات: بيانات حيّة موثوقة بدل تخمين الذكاء الاصطناعي
+        if subject == "general":
+            live = live_info.answer(question)
+
+            if live is not None:
+                return live
+
         try:
             return self.tutor.reply(question, subject or "programming")
 
@@ -358,11 +366,21 @@ class EducationAssistant:
         explainer = self.explainer
         subjects = explainer.subjects()
 
+        # طقس لمدينة معيّنة: معلومة حيّة قبل الكروت (عشان «درجة الحرارة» في الفيزياء)
+        if live_info.wants_weather(question) and live_info._area(question):
+            return live_info.answer(question)
+
         for subject in subjects:
             answer = explainer.find(question, subject)
 
             if answer is not None:
                 return answer
+
+        # أماكن ومحطات ومعالم وطقس من غير مدينة (بيسأل عنها)
+        live = live_info.answer(question)
+
+        if live is not None:
+            return live
 
         reply = small_talk(question)
 
