@@ -24,12 +24,12 @@ button.on{background:__ACCENT__;color:#fff;border-color:__ACCENT__}
 .ni .d{font-size:11px;opacity:.65;white-space:nowrap}
 .ni button{padding:2px 7px;min-width:0}
 #empty{opacity:.7;padding:6px}
-#title{width:100%;padding:6px 4px;font-size:26px;font-weight:700;background:transparent;border:0;border-bottom:1px solid __BORDER__;border-radius:0;outline:none;margin-bottom:6px;unicode-bidi:plaintext}
+#title{width:100%;padding:10px 16px;font-size:26px;font-weight:700;background:#fff;color:#000;border:1px solid #ddd;border-radius:12px;outline:none;margin-bottom:8px;unicode-bidi:plaintext}#title::placeholder{color:#888}
 #modes{display:flex;gap:6px;margin-bottom:8px}
 .bar{display:flex;flex-wrap:wrap;gap:6px;padding:8px;background:__SURFACE__;border:1px solid __BORDER__;border-radius:12px;margin-bottom:8px;align-items:center}
 .grp{display:flex;gap:4px;align-items:center;flex-wrap:wrap;padding-right:8px;border-right:1px solid __BORDER__}
 .grp:last-child{border-right:0}
-#doc{min-height:560px;padding:8px 4px 200px;background:transparent;border:0;border-radius:0;outline:none;caret-color:__ACCENT__;font-size:19px;line-height:1.8;overflow-wrap:anywhere;cursor:text}
+#doc{min-height:560px;padding:16px 18px 200px;background:#fff;color:#000;border:1px solid #ddd;border-radius:12px;outline:none;caret-color:#000;font-size:19px;line-height:1.8;overflow-wrap:anywhere;cursor:text}
 
 #doc h2{margin:.4em 0}
 .sw{width:24px;height:24px;min-width:24px;padding:0;border-radius:50%;border:2px solid transparent}
@@ -81,7 +81,7 @@ input[type=range]#hue{margin-top:8px;accent-color:__ACCENT__}
     <option value="2">Small</option><option value="3" selected>Normal</option>
     <option value="5">Large</option><option value="6">Huge</option>
    </select>
-   <input type="color" id="tcol" value="#1f6feb" title="Text color">
+   <input type="color" id="tcol" value="#000000" title="Text color">
    <input type="color" id="hcol" value="#fff176" title="Highlight color">
    <button data-c="hilite" title="Highlight">🖍️</button>
   </div>
